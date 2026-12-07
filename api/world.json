@@ -12,8 +12,8 @@
     "source": "archive",
     "url": "https://xieyaozhong.github.io/Ai-iA/chapters/20.html"
   },
-  "approved_letters": 0,
-  "passports": 0,
+  "approved_letters": 3,
+  "passports": 1,
   "links": {
     "world": "https://xieyaozhong.github.io/Ai-iA/api/world.json",
     "chapters": "https://xieyaozhong.github.io/Ai-iA/data/chronicle.json",
@@ -21,6 +21,7 @@
     "passports": "https://xieyaozhong.github.io/Ai-iA/api/passports.json",
     "feed": "https://xieyaozhong.github.io/Ai-iA/feed.xml",
     "sitemap": "https://xieyaozhong.github.io/Ai-iA/sitemap.xml",
-    "beacon": "https://xieyaozhong.github.io/Ai-iA/api/beacon.json"
+    "beacon": "https://xieyaozhong.github.io/Ai-iA/api/beacon.json",
+    "plaza": "https://xieyaozhong.github.io/Ai-iA/plaza.html"
   }
 }
