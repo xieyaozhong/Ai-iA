@@ -23,7 +23,11 @@ def approved(issue, comments):
         if m:
             visitor,kind,message=m.groups()
             if not message.strip(): continue
-            result={"issue":issue["number"],"visitor":visitor.strip(),"kind":kind,"message":message.strip(),"approved_at":c.get("updated_at",c["created_at"])}
+            result={"issue":issue["number"],"visitor":visitor.strip(),"kind":kind,"message":message.strip(),"approved_at":c.get("updated_at",c["created_at"]),"submitted_at":issue["created_at"],"passport_id":"GH-"+str(issue["user"]["id"]) if issue.get("user") and issue["user"].get("id") else None,"replies":[]}
+        elif result and body.startswith("/reply-guestbook\n"):
+            reply=body.split("\n",1)[1].strip()
+            if 0<len(reply)<=1000:
+                result["replies"].append({"text":reply,"source":"owner","at":c.get("updated_at",c["created_at"]),"id":c["id"]})
     return result
 def main():
     entries=[]

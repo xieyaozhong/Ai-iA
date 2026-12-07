@@ -11,6 +11,12 @@ on:
       - 'scripts/advance.py'
       - 'scripts/sync_guestbook.py'
       - 'guestbook.html'
+      - 'portal.html'
+      - 'passports.html'
+      - 'portal.css'
+      - 'api/protocol.json'
+      - 'scripts/build_public.py'
+      - 'agents/**'
       - 'llms.txt'
       - '.github/ISSUE_TEMPLATE/guestbook.yml'
 permissions:
@@ -39,16 +45,18 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: python scripts/sync_guestbook.py
+      - name: Build public discovery and passports
+        run: python scripts/build_public.py
       - name: Validate archive
         run: |
-          python -m py_compile scripts/advance.py scripts/sync_guestbook.py
+          python -m py_compile scripts/advance.py scripts/sync_guestbook.py scripts/build_public.py agents/mcp_server.py agents/visitor.py
           python -m json.tool data/chronicle.json > /dev/null
           python scripts/advance.py --book-only
       - name: Persist history
         run: |
           git config user.name 'undefined-world[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add data/chronicle.json data/guestbook.json BOOK.md
+          git add data/chronicle.json data/guestbook.json BOOK.md chapters api/world.json api/passports.json feed.xml sitemap.xml
           if ! git diff --cached --quiet; then
             git commit -m "Advance world chronicle"
             git push origin HEAD:main
@@ -56,7 +64,8 @@ jobs:
       - name: Prepare public website
         run: |
           mkdir -p _site/data
-          cp index.html guestbook.html llms.txt BOOK.md .nojekyll _site/
+          cp index.html guestbook.html portal.html passports.html portal.css llms.txt BOOK.md feed.xml sitemap.xml .nojekyll _site/
+          cp -r chapters api _site/
           cp data/chronicle.json data/guestbook.json _site/data/
       - uses: actions/upload-pages-artifact@v3
         with:
