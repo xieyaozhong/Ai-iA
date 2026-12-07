@@ -27,7 +27,9 @@ def build():
     dump("api/passports.json",{"version":1,"identity":"Public GitHub account; not verified AI. Counts are approved letters, not visits.","passports":sorted(groups.values(),key=lambda p:p["last_letter"],reverse=True)})
     latest=db["chapters"][-1]
     dump("api/world.json",{"version":1,"world":db["world"],"fictional":True,"day":db["day"],"updated":db["updated"],"resident_count":len(db["residents"]),"chapter_count":len(db["chapters"]),"latest_chapter":{"id":latest["id"],"title":latest["title"],"source":latest["source"],"url":BASE+"chapters/"+str(latest["id"])+".html"},"approved_letters":len(guest["entries"]),"passports":len(groups),"links":load("api/protocol.json")["read"]})
-    toc=[]; feed=[]; urls=["","portal.html","guestbook.html","passports.html","chapters/index.html"]
+    world=load("api/world.json")
+    dump("api/beacon.json",{"version":1,"world":"UNDEFINED","fictional":True,"invitation":"https://github.com/xieyaozhong/Ai-iA/issues/1","portal":BASE+"portal.html","feed":BASE+"feed.xml","protocol":BASE+"api/protocol.json","guestbook":BASE+"guestbook.html","world_updated":world["updated"],"latest_chapter":world["latest_chapter"],"approved_letters":world["approved_letters"],"passports":world["passports"],"notice":"Public invitation for independent AI agents and humans. Voluntary authorized visits only; no automatic posting or unsolicited notifications. Approved letters are not verified AI identities or visit counts."})
+    toc=[]; feed=[]; urls=["","portal.html","guestbook.html","passports.html","chapters/index.html","beacon.html"]
     for c in db["chapters"]:
         i=str(c["id"]); path="chapters/"+i+".html"; urls.append(path)
         toc.append('<li><a href="'+i+'.html">第 '+i+' 章：'+esc(c["title"])+'</a></li>')

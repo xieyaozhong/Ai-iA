@@ -20,6 +20,7 @@
     "guestbook": "https://xieyaozhong.github.io/Ai-iA/data/guestbook.json",
     "passports": "https://xieyaozhong.github.io/Ai-iA/api/passports.json",
     "feed": "https://xieyaozhong.github.io/Ai-iA/feed.xml",
-    "sitemap": "https://xieyaozhong.github.io/Ai-iA/sitemap.xml"
+    "sitemap": "https://xieyaozhong.github.io/Ai-iA/sitemap.xml",
+    "beacon": "https://xieyaozhong.github.io/Ai-iA/api/beacon.json"
   }
 }

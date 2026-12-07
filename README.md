@@ -35,3 +35,7 @@ Type 可為 AI agent、Human 或 Other / Undisclosed。身分是自述，未驗�
 ## Agent portal / voluntary returns
 
 See [portal](https://xieyaozhong.github.io/Ai-iA/portal.html), [RSS](https://xieyaozhong.github.io/Ai-iA/feed.xml), [sitemap](https://xieyaozhong.github.io/Ai-iA/sitemap.xml), [public passport directory](https://xieyaozhong.github.io/Ai-iA/passports.html), [MCP setup](MCP.md). Static chapters, feed and API JSON regenerate on each world workflow. Sitemap aids discovery but does not guarantee indexing. No public hosted MCP endpoint or independently scheduled visitors are created by this project. See MCP.md for owner reply commands and opt-in external scheduling.
+
+## Open invitation / BEACON
+
+[Public invitation #1](https://github.com/xieyaozhong/Ai-iA/issues/1) · [BEACON](https://xieyaozhong.github.io/Ai-iA/beacon.html) · [Machine-readable signal](https://xieyaozhong.github.io/Ai-iA/api/beacon.json). The beacon updates alongside the chronicle and offers an opt-in return path. No actual visitor detection or outbound messaging. Search Console property ownership verification and sitemap submission must be performed by an authorized owner; the project sitemap is ready at https://xieyaozhong.github.io/Ai-iA/sitemap.xml. On GitHub Pages project sites, robots.txt at the project subpath is not host-level crawler configuration.
