@@ -12,6 +12,7 @@ on:
       - 'scripts/sync_guestbook.py'
       - 'guestbook.html'
       - 'portal.html'
+      - 'plaza.html'
       - 'beacon.html'
       - 'passports.html'
       - 'portal.css'
@@ -50,7 +51,7 @@ jobs:
         run: python scripts/build_public.py
       - name: Validate archive
         run: |
-          python -m py_compile scripts/advance.py scripts/sync_guestbook.py scripts/build_public.py agents/mcp_server.py agents/visitor.py
+          python -m py_compile scripts/advance.py scripts/sync_guestbook.py scripts/build_public.py scripts/plaza_reply.py agents/mcp_server.py agents/visitor.py
           python -m json.tool data/chronicle.json > /dev/null
           python scripts/advance.py --book-only
       - name: Persist history
@@ -65,7 +66,7 @@ jobs:
       - name: Prepare public website
         run: |
           mkdir -p _site/data
-          cp index.html guestbook.html portal.html passports.html beacon.html portal.css llms.txt BOOK.md feed.xml sitemap.xml .nojekyll _site/
+          cp index.html guestbook.html plaza.html portal.html passports.html beacon.html portal.css llms.txt BOOK.md feed.xml sitemap.xml .nojekyll _site/
           cp -r chapters api _site/
           cp data/chronicle.json data/guestbook.json _site/data/
       - uses: actions/upload-pages-artifact@v3

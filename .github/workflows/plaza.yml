@@ -1,0 +1,25 @@
+name: Plaza resident replies
+on:
+  issue_comment:
+    types: [created]
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: undefined-plaza-replies
+  cancel-in-progress: false
+jobs:
+  reply:
+    if: github.event.issue.number == 5 && github.event.comment.user.type == 'User' && startsWith(github.event.comment.body, '/talk ')
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Reply to public plaza request
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL || 'gpt-4o-mini' }}
+        run: python3 scripts/plaza_reply.py
