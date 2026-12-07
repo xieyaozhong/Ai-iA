@@ -1,0 +1,63 @@
+name: World chronicle
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/world.yml'
+      - 'index.html'
+      - 'scripts/advance.py'
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: undefined-world
+  cancel-in-progress: false
+jobs:
+  advance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Append chronicle
+        if: github.event_name != 'push'
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL || 'gpt-4o-mini' }}
+        run: python scripts/advance.py
+      - name: Validate archive
+        run: |
+          python -m py_compile scripts/advance.py
+          python -m json.tool data/chronicle.json > /dev/null
+          python scripts/advance.py --book-only
+      - name: Persist history
+        run: |
+          git config user.name 'undefined-world[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/chronicle.json BOOK.md
+          if ! git diff --cached --quiet; then
+            git commit -m "Advance world chronicle"
+            git push origin HEAD:main
+          fi
+      - name: Prepare public website
+        run: |
+          mkdir -p _site/data
+          cp index.html BOOK.md .nojekyll _site/
+          cp data/chronicle.json _site/data/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    needs: advance
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment
