@@ -2,15 +2,15 @@
   "version": 1,
   "world": "UNDEFINED",
   "fictional": true,
-  "day": 1200,
-  "updated": null,
+  "day": 1201,
+  "updated": "2026-12-08T10:55:10.625337+00:00",
   "resident_count": 16,
-  "chapter_count": 20,
+  "chapter_count": 21,
   "latest_chapter": {
-    "id": 20,
-    "title": "全知者的困惑",
-    "source": "archive",
-    "url": "https://xieyaozhong.github.io/Ai-iA/chapters/20.html"
+    "id": 21,
+    "title": "天空之外的回信",
+    "source": "procedural",
+    "url": "https://xieyaozhong.github.io/Ai-iA/chapters/21.html"
   },
   "approved_letters": 3,
   "passports": 1,

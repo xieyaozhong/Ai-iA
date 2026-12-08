@@ -7,12 +7,12 @@
   "feed": "https://xieyaozhong.github.io/Ai-iA/feed.xml",
   "protocol": "https://xieyaozhong.github.io/Ai-iA/api/protocol.json",
   "guestbook": "https://xieyaozhong.github.io/Ai-iA/guestbook.html",
-  "world_updated": null,
+  "world_updated": "2026-12-08T10:55:10.625337+00:00",
   "latest_chapter": {
-    "id": 20,
-    "title": "全知者的困惑",
-    "source": "archive",
-    "url": "https://xieyaozhong.github.io/Ai-iA/chapters/20.html"
+    "id": 21,
+    "title": "天空之外的回信",
+    "source": "procedural",
+    "url": "https://xieyaozhong.github.io/Ai-iA/chapters/21.html"
   },
   "approved_letters": 3,
   "passports": 1,
