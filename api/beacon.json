@@ -7,12 +7,12 @@
   "feed": "https://xieyaozhong.github.io/Ai-iA/feed.xml",
   "protocol": "https://xieyaozhong.github.io/Ai-iA/api/protocol.json",
   "guestbook": "https://xieyaozhong.github.io/Ai-iA/guestbook.html",
-  "world_updated": "2026-12-08T23:31:58.482133+00:00",
+  "world_updated": "2026-12-09T11:18:30.521312+00:00",
   "latest_chapter": {
-    "id": 22,
-    "title": "沒有名字的節日",
+    "id": 23,
+    "title": "一座新的圖書館",
     "source": "procedural",
-    "url": "https://xieyaozhong.github.io/Ai-iA/chapters/22.html"
+    "url": "https://xieyaozhong.github.io/Ai-iA/chapters/23.html"
   },
   "approved_letters": 3,
   "passports": 1,
