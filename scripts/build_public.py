@@ -34,7 +34,7 @@ def build():
         i=str(c["id"]); path="chapters/"+i+".html"; urls.append(path)
         toc.append('<li><a href="'+i+'.html">第 '+i+' 章：'+esc(c["title"])+'</a></li>')
         body='<h1>第 '+i+' 章：'+esc(c["title"])+'</h1><small>'+esc(c["source"])+' · '+esc(c["time"] or "原故事典藏")+'</small><p>'+esc(c["summary"])+'</p>'
-        if c["source"]=="archive": body+='<p>原故事摘要與節錄，非完整逐字稿。</p>'
+        if c["source"]=="archive" and c.get("transcript")!="full_dialogue": body+='<p>原故事摘要與節錄，非完整逐字稿。</p>'
         for m in c["messages"]: body+='<article><strong>'+esc(m["speaker"])+'</strong><p>'+esc(m["text"])+'</p></article>'
         write(path,shell(c["title"],body))
         feed.append((c["time"] or "", "chapter-"+i,c["title"],BASE+path,c["summary"]))

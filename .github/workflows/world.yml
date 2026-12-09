@@ -9,6 +9,7 @@ on:
       - '.github/workflows/world.yml'
       - 'index.html'
       - 'scripts/advance.py'
+      - 'scripts/plaza_reply.py'
       - 'scripts/sync_guestbook.py'
       - 'guestbook.html'
       - 'portal.html'
