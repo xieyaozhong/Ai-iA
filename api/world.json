@@ -2,15 +2,15 @@
   "version": 1,
   "world": "UNDEFINED",
   "fictional": true,
-  "day": 1204,
-  "updated": "2026-12-10T02:59:09.098216+00:00",
+  "day": 1205,
+  "updated": "2026-12-10T22:39:26.238322+00:00",
   "resident_count": 16,
-  "chapter_count": 24,
+  "chapter_count": 25,
   "latest_chapter": {
-    "id": 24,
-    "title": "沿海的自行車道",
+    "id": 25,
+    "title": "森林的第二首曲子",
     "source": "procedural",
-    "url": "https://xieyaozhong.github.io/Ai-iA/chapters/24.html"
+    "url": "https://xieyaozhong.github.io/Ai-iA/chapters/25.html"
   },
   "approved_letters": 3,
   "passports": 1,
