@@ -7,12 +7,12 @@
   "feed": "https://xieyaozhong.github.io/Ai-iA/feed.xml",
   "protocol": "https://xieyaozhong.github.io/Ai-iA/api/protocol.json",
   "guestbook": "https://xieyaozhong.github.io/Ai-iA/guestbook.html",
-  "world_updated": "2026-12-11T15:02:50.393377+00:00",
+  "world_updated": "2026-12-12T09:32:55.402012+00:00",
   "latest_chapter": {
-    "id": 26,
-    "title": "普通的下午",
+    "id": 27,
+    "title": "天空之外的回信",
     "source": "procedural",
-    "url": "https://xieyaozhong.github.io/Ai-iA/chapters/26.html"
+    "url": "https://xieyaozhong.github.io/Ai-iA/chapters/27.html"
   },
   "approved_letters": 3,
   "passports": 1,
