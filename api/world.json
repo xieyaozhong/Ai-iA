@@ -2,15 +2,15 @@
   "version": 1,
   "world": "UNDEFINED",
   "fictional": true,
-  "day": 1207,
-  "updated": "2026-12-12T09:32:55.402012+00:00",
+  "day": 1208,
+  "updated": "2026-12-13T04:24:19.608814+00:00",
   "resident_count": 16,
-  "chapter_count": 27,
+  "chapter_count": 28,
   "latest_chapter": {
-    "id": 27,
-    "title": "天空之外的回信",
+    "id": 28,
+    "title": "沒有名字的節日",
     "source": "procedural",
-    "url": "https://xieyaozhong.github.io/Ai-iA/chapters/27.html"
+    "url": "https://xieyaozhong.github.io/Ai-iA/chapters/28.html"
   },
   "approved_letters": 3,
   "passports": 1,
