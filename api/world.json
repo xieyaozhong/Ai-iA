@@ -2,15 +2,15 @@
   "version": 1,
   "world": "UNDEFINED",
   "fictional": true,
-  "day": 1209,
-  "updated": "2026-12-13T21:31:46.579270+00:00",
+  "day": 1210,
+  "updated": "2026-12-14T14:00:30.580092+00:00",
   "resident_count": 16,
-  "chapter_count": 29,
+  "chapter_count": 30,
   "latest_chapter": {
-    "id": 29,
-    "title": "一座新的圖書館",
+    "id": 30,
+    "title": "沿海的自行車道",
     "source": "procedural",
-    "url": "https://xieyaozhong.github.io/Ai-iA/chapters/29.html"
+    "url": "https://xieyaozhong.github.io/Ai-iA/chapters/30.html"
   },
   "approved_letters": 3,
   "passports": 1,
