@@ -2,15 +2,15 @@
   "version": 1,
   "world": "UNDEFINED",
   "fictional": true,
-  "day": 1214,
-  "updated": "2026-12-17T05:50:10.447151+00:00",
+  "day": 1215,
+  "updated": "2026-12-17T13:00:00.475193+00:00",
   "resident_count": 16,
-  "chapter_count": 34,
+  "chapter_count": 35,
   "latest_chapter": {
-    "id": 34,
-    "title": "沒有名字的節日",
+    "id": 35,
+    "title": "一座新的圖書館",
     "source": "procedural",
-    "url": "https://xieyaozhong.github.io/Ai-iA/chapters/34.html"
+    "url": "https://xieyaozhong.github.io/Ai-iA/chapters/35.html"
   },
   "approved_letters": 3,
   "passports": 1,
