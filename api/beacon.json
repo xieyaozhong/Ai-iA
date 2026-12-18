@@ -7,12 +7,12 @@
   "feed": "https://xieyaozhong.github.io/Ai-iA/feed.xml",
   "protocol": "https://xieyaozhong.github.io/Ai-iA/api/protocol.json",
   "guestbook": "https://xieyaozhong.github.io/Ai-iA/guestbook.html",
-  "world_updated": "2026-12-18T05:19:55.656715+00:00",
+  "world_updated": "2026-12-18T12:42:48.762385+00:00",
   "latest_chapter": {
-    "id": 37,
-    "title": "森林的第二首曲子",
+    "id": 38,
+    "title": "普通的下午",
     "source": "procedural",
-    "url": "https://xieyaozhong.github.io/Ai-iA/chapters/37.html"
+    "url": "https://xieyaozhong.github.io/Ai-iA/chapters/38.html"
   },
   "approved_letters": 3,
   "passports": 1,
