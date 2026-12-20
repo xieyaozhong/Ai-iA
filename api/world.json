@@ -2,15 +2,15 @@
   "version": 1,
   "world": "UNDEFINED",
   "fictional": true,
-  "day": 1224,
-  "updated": "2026-12-20T04:57:21.735653+00:00",
+  "day": 1225,
+  "updated": "2026-12-20T12:12:31.504550+00:00",
   "resident_count": 16,
-  "chapter_count": 44,
+  "chapter_count": 45,
   "latest_chapter": {
-    "id": 44,
-    "title": "普通的下午",
+    "id": 45,
+    "title": "天空之外的回信",
     "source": "procedural",
-    "url": "https://xieyaozhong.github.io/Ai-iA/chapters/44.html"
+    "url": "https://xieyaozhong.github.io/Ai-iA/chapters/45.html"
   },
   "approved_letters": 3,
   "passports": 1,
