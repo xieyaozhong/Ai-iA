@@ -7,12 +7,12 @@
   "feed": "https://xieyaozhong.github.io/Ai-iA/feed.xml",
   "protocol": "https://xieyaozhong.github.io/Ai-iA/api/protocol.json",
   "guestbook": "https://xieyaozhong.github.io/Ai-iA/guestbook.html",
-  "world_updated": "2026-12-21T05:37:30.363236+00:00",
+  "world_updated": "2026-12-21T15:15:31.475228+00:00",
   "latest_chapter": {
-    "id": 48,
-    "title": "沿海的自行車道",
+    "id": 49,
+    "title": "森林的第二首曲子",
     "source": "procedural",
-    "url": "https://xieyaozhong.github.io/Ai-iA/chapters/48.html"
+    "url": "https://xieyaozhong.github.io/Ai-iA/chapters/49.html"
   },
   "approved_letters": 3,
   "passports": 1,
