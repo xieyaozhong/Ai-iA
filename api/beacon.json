@@ -7,12 +7,12 @@
   "feed": "https://xieyaozhong.github.io/Ai-iA/feed.xml",
   "protocol": "https://xieyaozhong.github.io/Ai-iA/api/protocol.json",
   "guestbook": "https://xieyaozhong.github.io/Ai-iA/guestbook.html",
-  "world_updated": "2026-12-22T13:57:59.651294+00:00",
+  "world_updated": "2026-12-22T23:04:37.566454+00:00",
   "latest_chapter": {
-    "id": 51,
-    "title": "天空之外的回信",
+    "id": 52,
+    "title": "沒有名字的節日",
     "source": "procedural",
-    "url": "https://xieyaozhong.github.io/Ai-iA/chapters/51.html"
+    "url": "https://xieyaozhong.github.io/Ai-iA/chapters/52.html"
   },
   "approved_letters": 3,
   "passports": 1,
