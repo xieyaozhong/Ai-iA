@@ -5,7 +5,7 @@ then speaks through a separate model call that sees only that resident's own mem
 relationships. Afterwards everyone present writes down what they will remember, and the outcome is
 carried into the next chapter. Nothing here replays earlier text.
 """
-import datetime, random, sys, time
+import datetime, random, re, sys, time
 
 import zhtext
 from llm import ModelUnavailable
@@ -155,7 +155,7 @@ def remember(person, day, text):
 
 # ---------------------------------------------------------------- choosing the situation
 
-def choose_thread(state, canon, rng, chapter):
+def choose_thread(state, canon, rng, chapter, period):
     """Continue something unresolved, start something new, or let the day be ordinary."""
     live = [t for t in state["threads"] if t["status"] == "open"]
     fresh = [t for t in live if t["beats"] == 0 and t.get("opening")]
@@ -163,7 +163,7 @@ def choose_thread(state, canon, rng, chapter):
         return fresh[0], "continue"
     roll = rng.random()
     if len(live) < 3 or (len(live) < MAX_THREADS and roll < 0.24):
-        return new_thread(state, canon, rng, chapter), "new"
+        return new_thread(state, canon, rng, chapter, period), "new"
     if roll > 0.90:
         return None, "quiet"
 
@@ -174,14 +174,17 @@ def choose_thread(state, canon, rng, chapter):
     return pick(rng, [(t, pull(t)) for t in live]), "continue"
 
 
-def new_thread(state, canon, rng, chapter):
-    unused = [s for s in canon["seeds"] if s[0] not in state["used_seeds"]]
+def new_thread(state, canon, rng, chapter, period):
+    def possible():
+        return [s for s in canon["seeds"] if s[0] not in state["used_seeds"] and (len(s) < 6 or period in s[5].get("period", PERIODS))]
+    unused = possible()
     if not unused:  # everything has happened once: the oldest half may happen again, differently
         state["used_seeds"] = state["used_seeds"][len(state["used_seeds"]) // 2:]
-        unused = [s for s in canon["seeds"] if s[0] not in state["used_seeds"]]
+        unused = possible()
     rested = {name: chapter - r["last_scene"] for name, r in state["residents"].items()}
-    title, premise, question, place, people = pick(rng, [(s, 1 + sum(rested[p] for p in s[4]) / len(s[4])) for s in unused])
+    title, premise, question, place, people, *when = pick(rng, [(s, 1 + sum(rested[p] for p in s[4]) / len(s[4])) for s in unused])
     state["used_seeds"].append(title)
+    state["weather"] = when[0].get("weather", state["weather"]) if when else state["weather"]
     thread = {
         "id": state["next_thread"], "title": title, "state": premise, "question": question, "core": question, "people": list(people),
         "place": place, "opening": premise, "opened": state["day"] + 1, "touched": chapter, "beats": 0,
@@ -225,17 +228,30 @@ def choose_cast(state, canon, thread, place, rng, chapter):
     return cast[:GENERAL_SLOT]
 
 
+def place_named(canon, text):
+    """The place a sentence mentions, if any: '去沙灘走走' is out by the coast road."""
+    found = [(text.index(word), -len(word), place) for word, place in canon["nearby"].items() if word in text]
+    return min(found)[2] if found else None
+
+
+def keep_map_true(state, canon):
+    """If someone is described as being somewhere else, that is where the map shows them."""
+    for name, person in state["residents"].items():
+        if name != "森林":
+            person["place"] = place_named(canon, person["doing"]) or person["place"]
+
+
 def move_everyone(state, canon, cast, place, rng):
     for name, person in state["residents"].items():
         if name in cast:
             person["place"] = place
             continue
         home, haunts = canon["residents"][name]["home"], canon["residents"][name]["haunts"]
-        wanted = next((p for p in canon["places"] if p in person["goal"] + person["wish"] and p != place), None)
+        wanted = place_named(canon, person["goal"]) or place_named(canon, person["wish"])
         friend = max(person["bonds"], key=lambda n: person["bonds"][n]["score"], default=None)
         options = [(home, 5)] + [(h, 1.6) for h in haunts if h != place]
-        if wanted and name != "森林":
-            options.append((wanted, 3))
+        if wanted and wanted != place and name != "森林":
+            options.append((wanted, 6 if place_named(canon, person["goal"]) else 3))
         if friend and friend not in cast and name != "森林":
             options.append((state["residents"][friend]["place"], 1.5))
         person["place"] = pick(rng, options)
@@ -307,8 +323,15 @@ def scene_so_far(state, cast, where, opening, tension, said):
 def intend(model, canon, state, name, cast, scene, slot):
     """What this resident privately hopes for before anyone speaks. The others never see it."""
     system = WORLD + "\n\n" + self_words(state, canon, name, [n for n in cast if n != name])
-    ask = f"{scene}在開口之前，寫下你（{name}）心裡真正的想法：你希望這件事最後變成怎樣，為什麼？這是你沒有說出口的話，用第一人稱，一句話，35 字內。"
-    thought = zhtext.speech(model.chat(system, ask, 90, 0.9, slot=slot), name, cast, 60)
+    ask = (
+        f"{scene}在開口之前，寫下你（{name}）心裡真正的想法：你希望這件事最後變成怎樣，為什麼？"
+        "這是你不打算說出來的話。只寫想法本身，用第一人稱，一句話，35 字內；不要加標題、括號或引號，也不要寫你接下來要說的台詞。"
+    )
+    thought = zhtext.tidy(model.chat(system, ask, 100, 0.9, slot=slot))
+    thought = re.sub(r"^[（(\s]*(?:(?:我的?)?(?:心裡話|心裡想著?|內心|心想|想法))?\s*[：:]\s*", "", thought).strip("（）() ")
+    thought = re.sub(r"^「([^」]+)」.*$", r"\1", thought)  # quoted as a whole
+    thought = re.split(r"(?<=[。！？…）)])\s*「", thought)[0].strip("（）()「」 ")  # a spoken line tacked on at the end
+    thought = zhtext.clip(thought, 60)
     return "" if zhtext.unsafe(thought) else thought
 
 
@@ -460,7 +483,7 @@ def daily_life(model, state, canon, cast, where):
         person["doing"] = FALLBACK_DOING[person["place"]]
     ask = (
         f"【時間】{where.split('，')[0]}，{where.split('，')[1]}\n【今天在別處的居民】\n" + "\n".join(rows) +
-        "\n\n替每個人寫一句他此刻正在做的事，要符合他在的地方和打算做的事，不要寫主詞，不要和上次一樣（每句 20 字內）。"
+        "\n\n替每個人寫一句他此刻正在做的事，要發生在他現在所在的地方，並符合他打算做的事；不要寫主詞，不要和上次一樣（每句 20 字內）。"
         "例：替空椅子補上一道影子。例：把鉛筆借給每一個路過的人。森林只用兩三個短詞。"
     )
     answer = model.chat(NARRATOR, ask, 60 + 45 * len(away), 0.9, obj(**{n: "string" for n in away}), GENERAL_SLOT)
@@ -480,7 +503,7 @@ def advance(state, canon, db, model, now, budget=1500):
     chapter, day = db["chapters"][-1]["id"] + 1, db["day"] + 1
     rng = random.Random(f"undefined-{chapter}-{db['chapters'][-1]['title']}")
     state["weather"] = pick(rng, WEATHER_NEXT[state["weather"]])
-    thread, kind = choose_thread(state, canon, rng, chapter)
+    thread, kind = choose_thread(state, canon, rng, chapter, period_of(now))
     place = choose_place(state, canon, thread, rng)
     cast = choose_cast(state, canon, thread, place, rng, chapter)
     move_everyone(state, canon, cast, place, rng)
@@ -518,6 +541,7 @@ def advance(state, canon, db, model, now, budget=1500):
     except ModelUnavailable as error:
         print("  daily life unavailable:", error, file=sys.stderr)
 
+    keep_map_true(state, canon)
     title = entry["title"] or unique_title(db, thread["title"] if thread else "普通的一天")
     if thread:
         settle(thread, entry, cast, place, chapter)

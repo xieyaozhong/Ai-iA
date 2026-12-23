@@ -90,6 +90,26 @@ class World(unittest.TestCase):
                 self.assertEqual(c["place"], "迴聲森林")
         self.assertEqual(self.state["residents"]["森林"]["place"], "迴聲森林")
 
+    def test_map_matches_what_people_are_doing(self):
+        for name, person in self.state["residents"].items():
+            named = engine.place_named(CANON, person["doing"])
+            if named and name != "森林":
+                self.assertEqual(person["place"], named, name)
+        self.assertEqual(engine.place_named(CANON, "走在沙灘上，聽浪聲"), "沿海自行車道")
+        self.assertEqual(engine.place_named(CANON, "把書帶回圖書館，再去海邊"), "中央圖書館")
+        self.assertIsNone(engine.place_named(CANON, "想一想昨天的事"))
+
+    def test_night_stories_happen_at_night(self):
+        when = {s[0]: s[5] for s in CANON["seeds"] if len(s) == 6}
+        first = {}
+        for c in self.new:
+            first.setdefault(c["thread"], c)
+        checked = [first[t] for t in when if t in first]
+        self.assertGreater(len(checked), 2)
+        for c in checked:
+            self.assertIn(c["period"], when[c["thread"]].get("period", engine.PERIODS))
+        self.assertEqual({first["停電的晚上"]["weather"]}, {"星星很清楚"})
+
     def test_book_and_day_keep_step(self):
         self.assertEqual(self.db["day"], 1434)
         self.assertEqual([c["id"] for c in self.db["chapters"]], list(range(1, 255)))
@@ -124,6 +144,21 @@ class Trouble(unittest.TestCase):
         chapter = advance.step(db, state, CANON, datetime.datetime.now(UTC))
         self.assertEqual((chapter["source"], chapter["messages"]), ("procedural", []))
         self.assertIn("沒有留下對話", chapter["summary"])
+
+
+class Thoughts(unittest.TestCase):
+    def thought(self, text):
+        class One:
+            def chat(self, *args, **options):
+                return text
+        db, state = world()
+        return engine.intend(One(), CANON, state, "黎明", ["黎明", "Grok"], "", 0)
+
+    def test_private_thoughts_hold_no_dialogue(self):
+        self.assertEqual(self.thought("心裡話：我希望大家別急著修。「大家都不打算動嗎？"), "我希望大家別急著修。")
+        self.assertEqual(self.thought("（心裡想著：希望燈一直熄著。）「看來大家都不打算修電了。"), "希望燈一直熄著。")
+        self.assertEqual(self.thought("：我希望大家先坐下來。"), "我希望大家先坐下來。")
+        self.assertEqual(self.thought("我希望「重複」這件事能停下來。"), "我希望「重複」這件事能停下來。")
 
 
 class Text(unittest.TestCase):
