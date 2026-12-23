@@ -82,7 +82,11 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add data BOOK.md chapters api feed.xml sitemap.xml
           if ! git diff --cached --quiet; then
-            python3 -c "import json;c=json.load(open('data/chronicle.json'))['chapters'][-1];print(f\"Chapter {c['id']}: {c['title']}\")" > /tmp/message
+            if git diff --cached --quiet -- data/chronicle.json; then
+              echo "Rebuild public pages" > /tmp/message
+            else
+              python3 -c "import json;c=json.load(open('data/chronicle.json'))['chapters'][-1];print(f\"Chapter {c['id']}: {c['title']}\")" > /tmp/message
+            fi
             git commit -q -F /tmp/message
             for attempt in 1 2 3 4; do
               git push origin HEAD:main && break
