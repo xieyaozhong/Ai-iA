@@ -1,0 +1,12 @@
+name: Lab plaza
+on: {push: {branches: ['lab/plaza']}}
+permissions: {contents: read}
+concurrency: {group: 'lab-${{ github.ref }}', cancel-in-progress: true}
+jobs:
+  plaza:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: LLM_SLOTS=2 bash scripts/local_model.sh
+      - run: python3 lab/plaza.py
