@@ -1,0 +1,12 @@
+name: Lab invention
+on: {push: {branches: ['lab/invent']}}
+permissions: {contents: read}
+concurrency: {group: 'lab-${{ github.ref }}', cancel-in-progress: true}
+jobs:
+  invent:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash scripts/local_model.sh
+      - run: python3 lab/invent.py
