@@ -10,7 +10,7 @@ for i in range(int(sys.argv[1])):
     print(f"#### 第 {ch['id']} 章 {ch['title']}｜{ch['thread']}｜{ch['place']}｜{time.time()-t:.0f}s｜{m.calls-c[1]} calls\n",flush=True)
 print("==== STATE"); 
 for n,p in state['residents'].items():
-    print(f"{n}｜{p['place']}｜{p['doing']}｜心情 {p['mood']}｜目標 {p['goal']}")
+    print(f"{n}｜{p['place']}｜{p['doing']}｜心情 {p['mood']}｜心願 {p['wish']}｜打算 {p['goal']}")
     for x in p['memories'][1:]: print("     記得",x['day'],x['text'])
     print("     關係",{k:(v['score'],v['note']) for k,v in p['bonds'].items()})
 print("==== THREADS")

@@ -9,7 +9,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: lscpu | grep 'Model name'; free -m | head -2
-      - run: bash scripts/local_model.sh
-      - run: python3 lab/ticks.py 6
+      - run: bash scripts/local_model.sh; $(find ~/llm/runtime -name llama-server -type f) --help | grep -iE "swa|checkpoint|cache-ram|kv-unified" || true
+      - run: python3 lab/ticks.py 5 77000
       - if: always()
         run: free -m | head -2; tail -5 ~/llm/server.log
