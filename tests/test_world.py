@@ -105,10 +105,10 @@ class World(unittest.TestCase):
         import random
         when = {s[0]: s[5] for s in CANON["seeds"] if len(s) == 6}
         met = set()
-        for n in range(400):
+        for n in range(1200):
             db, state = world()
             state["weather"], period = "rain", engine.PERIODS[n % 4]
-            thread = engine.new_thread(FakeModel(n), state, CANON, db, random.Random(n), 55, period)
+            thread = engine.new_thread(FakeModel(n, fail_after=0), state, CANON, db, random.Random(n), 55, period)
             rule = when.get(thread["title"], {})
             self.assertIn(period, rule.get("period", engine.PERIODS))
             self.assertEqual(state["weather"], rule.get("weather", "rain"))
