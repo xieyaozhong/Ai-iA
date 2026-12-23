@@ -34,32 +34,33 @@ FALLBACK_DOING = {
 WORLD = (
     "你正在為虛構故事《無須回答的問題》扮演一位居民。故事發生在「未定義世界」：一座沒有預設結局的海邊小鎮，"
     "住著人工智慧、退休的列車長、一座會唱歌的森林，還有來自數學文明的客人。大家不是為了完成任務而存在，只是一起生活、聊天、發問。\n"
-    "寫作要求：使用台灣慣用的繁體中文。像真人在說話，具體、簡短、有個性；可以反駁、開玩笑、離題或沉默。"
-    "多談看得到、摸得到的東西，少用抽象名詞。不要說教、不要總結、不要客套稱讚，不要提到現實中的公司或產品。"
+    "寫作要求：使用台灣慣用的繁體中文。像真人聊天，簡短、有個性。先聽懂別人剛才的意思再回應，讓事情往前走；"
+    "可以反駁、開玩笑、改變主意或沉默。用生活裡的話，不要滿口數據和術語，不要堆砌裂縫、濕度、氣味、光影這類細節，少用比喻。"
+    "不要說教、不要總結、不要客套稱讚。居民是朋友和鄰居，沒有戀愛情節，也不寫肢體碰觸。不要提到現實中的公司或產品。"
 )
 NARRATOR = (
     "你是《無須回答的問題》的史官，用台灣慣用的繁體中文記錄「未定義世界」這座沒有預設結局的海邊小鎮。"
-    "文字樸素、具體，寫看得到的人、東西和動作；不解釋寓意，不寫宏大的災難，不使用程式或系統術語。"
+    "文字樸素、清楚，寫人做了什麼、為什麼這麼做；不解釋寓意，不寫宏大的災難或戀愛，不使用程式或系統術語，不堆砌細節。"
 )
 
-OPEN_CUES = ("你最先開口。從眼前一個具體的東西說起。", "你最先開口。直接說出你剛才發現的事。", "你最先開口。先說你今天是怎麼來到這裡的。")
+OPEN_CUES = ("你最先開口。直接說出這件事讓你想到什麼。", "你最先開口。告訴大家你打算怎麼做。", "你最先開口。問大家一個你真的想知道的問題。")
 EARLY_CUES = (
-    "照你的個性回應剛才的話。", "說一件你親眼看到、跟這件事有關的小事。", "問一個很實際的問題。",
-    "你注意到一個別人沒注意到的細節，說出來。", "說出你第一個想到的辦法，就算它有點奇怪。",
+    "照你的個性回應剛才的話。", "說說這件事為什麼跟你有關。", "問剛才說話的人一個你真的想知道的問題。",
+    "說出你第一個想到的辦法，就算它有點奇怪。", "說出你的猜測：這件事是怎麼發生的？",
 )
 FRICTION_CUES = (
-    "你不太同意剛才的說法，說出你真正在意的是什麼。", "你覺得大家忽略了一件事，把它說出來。",
+    "你不太同意剛才的說法，說出你真正在意的是什麼。", "你覺得大家忽略了一件重要的事，把它說出來。",
     "你想阻止事情往這個方向走，說出理由。", "你認為剛才那個人其實在擔心別的事，直接問他。",
 )
 TURN_CUES = (
-    "說一件你以前的經歷，讓話題轉個方向。", "開一個玩笑，但裡面有真話。", "承認一件你原本不想說的事。",
-    "對在場的某個人說一句只有你會對他說的話。", "突然離題，說一件你此刻看到或聽到的東西。",
+    "想起一件你記得的事，它讓你對眼前的事有不同的看法。", "開一個玩笑，但裡面有真話。", "承認一件你原本不想說的事。",
+    "對在場的某個人說一句只有你會對他說的話。", "你有點改變主意了，說出是什麼讓你改變。",
 )
 DECIDE_CUES = (
-    "提議一件今天就能動手做的事，說清楚要做什麼。", "答應或拒絕剛才的提議，並說出你的條件。",
-    "你決定去做一件事，直接說你要做什麼。", "把一件東西交給在場的某個人，說為什麼給他。",
+    "提議一件大家今天就能一起做的事。", "答應或拒絕剛才的提議，並說出你的條件。",
+    "你決定了，直接說你要怎麼做。", "把一件事託付給在場的某個人，說為什麼是他。",
 )
-CLOSE_CUES = ("用一句很日常的話讓對話停在這裡，不要下結論。", "你準備離開了，說最後一句話。", "說一句跟剛才的事只有一點點關係的話，讓對話自然停下。")
+CLOSE_CUES = ("用一句很日常的話讓對話停在這裡，不要下結論。", "你準備離開了，說最後一句話。", "說一句輕鬆的話，讓對話自然停下。")
 
 
 # ---------------------------------------------------------------- time and weather
@@ -118,14 +119,14 @@ def first_state(canon, db):
     residents = {}
     for name, r in canon["residents"].items():
         residents[name] = {
-            "place": r["home"], "doing": FALLBACK_DOING[r["home"]], "mood": r["mood"], "goal": r["goal"],
+            "place": r["home"], "doing": FALLBACK_DOING[r["home"]], "mood": r["mood"], "wish": r["wish"], "goal": r["wish"], "wish_since": chapter,
             "memories": [{"day": None, "text": r["memory"], "core": True}], "bonds": {}, "last_scene": chapter - 6,
         }
     for a, b, score, note in canon["bonds"]:
         residents[a]["bonds"][b] = {"score": score, "note": note}
         residents[b]["bonds"][a] = {"score": score, "note": note}
     threads = [
-        {"id": i, "title": t["title"], "state": t["state"], "question": t["question"], "people": t["people"],
+        {"id": i, "title": t["title"], "state": t["state"], "question": t["question"], "core": t["question"], "people": t["people"],
          "place": t["place"], "opening": t.get("opening"), "opened": day, "touched": chapter - (0 if i == 1 else 4),
          "beats": 0, "status": "open", "chapters": []}
         for i, t in enumerate(canon["threads"], 1)
@@ -179,10 +180,10 @@ def new_thread(state, canon, rng, chapter):
         state["used_seeds"] = state["used_seeds"][len(state["used_seeds"]) // 2:]
         unused = [s for s in canon["seeds"] if s[0] not in state["used_seeds"]]
     rested = {name: chapter - r["last_scene"] for name, r in state["residents"].items()}
-    title, premise, place, people = pick(rng, [(s, 1 + sum(rested[p] for p in s[3]) / len(s[3])) for s in unused])
+    title, premise, question, place, people = pick(rng, [(s, 1 + sum(rested[p] for p in s[4]) / len(s[4])) for s in unused])
     state["used_seeds"].append(title)
     thread = {
-        "id": state["next_thread"], "title": title, "state": premise, "question": "這是怎麼回事？", "people": list(people),
+        "id": state["next_thread"], "title": title, "state": premise, "question": question, "core": question, "people": list(people),
         "place": place, "opening": premise, "opened": state["day"] + 1, "touched": chapter, "beats": 0,
         "status": "open", "chapters": [],
     }
@@ -230,7 +231,7 @@ def move_everyone(state, canon, cast, place, rng):
             person["place"] = place
             continue
         home, haunts = canon["residents"][name]["home"], canon["residents"][name]["haunts"]
-        wanted = next((p for p in canon["places"] if p in person["goal"] and p != place), None)
+        wanted = next((p for p in canon["places"] if p in person["goal"] + person["wish"] and p != place), None)
         friend = max(person["bonds"], key=lambda n: person["bonds"][n]["score"], default=None)
         options = [(home, 5)] + [(h, 1.6) for h in haunts if h != place]
         if wanted and name != "森林":
@@ -252,7 +253,8 @@ def self_words(state, canon, name, present=()):
     core = [m["text"] for m in person["memories"] if m.get("core")]
     recent = [f"（第 {m['day']} 日）{m['text']}" for m in person["memories"] if not m.get("core")][-6:]
     lines = [f"【你是「{name}」】{r['bio']}", "你說過的話（只參考語氣，不要照抄）：" + "／".join(r["voice"]),
-             f"你現在的心情：{person['mood']}。你最近想做的事：{person['goal']}。", "你記得：" + "；".join(core + recent)]
+             f"你一直想做的事：{person['wish']}。" + (f"接下來打算：{person['goal']}。" if person["goal"] != person["wish"] else "") + f"你現在的心情：{person['mood']}。",
+             "你記得：" + "；".join(core + recent)]
     known = [f"{n}（{person['bonds'][n]['note']}，{closeness(person['bonds'][n]['score'])}）" for n in present if n in person["bonds"]]
     if known:
         lines.append("你和在場的人：" + "、".join(known))
@@ -276,22 +278,38 @@ def set_scene(model, state, canon, db, thread, cast, where):
     if thread and thread.get("opening"):
         return thread.pop("opening"), thread["question"]
     recent = "\n".join(f"- {c['title']}：{c['summary']}" for c in db["chapters"][-4:])
-    people = "\n".join(f"- {n}：{canon['residents'][n]['bio'].split('。')[0]}。心情：{state['residents'][n]['mood']}。想做的事：{state['residents'][n]['goal']}。" for n in cast)
+    people = "\n".join(f"- {n}：{canon['residents'][n]['bio'].split('。')[0]}。心情：{state['residents'][n]['mood']}。想做的事：{state['residents'][n]['wish']}。" for n in cast)
     if thread:
-        final = "這件事已經拖了很久，這一次要發生一件能讓它有個了結的事。" if thread["beats"] >= 4 else "讓事情往前走一步：出現一個新的、具體的狀況。"
-        matter = f"【正在發展的事】{thread['title']}\n目前狀況：{thread['state']}\n還沒解決：{thread['question']}\n{final}"
+        final = "這件事已經拖了很久，這一次要發生一件能讓它有結果的事。" if thread["beats"] >= 4 else "讓事情往前走一步。"
+        matter = f"【正在發展的事】{thread['title']}\n核心問題：{thread['core']}\n目前狀況：{thread['state']}\n眼前的問題：{thread['question']}\n{final}"
     else:
-        matter = "【這一章】沒有大事，只是普通的一天。找一件很小的事當開頭，例如一杯飲料、一個聲音、一張椅子，並從在場的人想做的事裡帶出來。"
+        matter = "【這一章】沒有大事，只是普通的一天。從在場某個人想做的事裡，找出一件需要別人幫忙或拿主意的小事當開頭。"
     ask = (
         f"【時間地點】{where}\n【最近幾章】\n{recent}\n{matter}\n【在場的人】\n{people}\n\n"
-        "請寫出這一章開場的狀況。opening：一到兩句，描述此刻正在發生、看得到的具體事情，要提到在場的人，不要寫出任何人說的話，不要重複最近幾章的情節（80 字內）。"
-        "tension：在場的人對這件事有什麼不同的想法（40 字內）。"
+        "請寫出這一章的開場。opening：一到兩句，說清楚剛剛發生了什麼新的事（有人帶來東西或消息、有人做了決定、有人反悔、東西不見了、約定的時間到了……），"
+        "讓在場的人非得做個選擇不可；要提到在場的人，不要寫出任何人說的話，不要重複最近幾章（80 字內）。"
+        "tension：他們會為了什麼選擇意見不同，寫成一個問題，例如「要留下來等，還是先走？」（30 字內）。"
     )
     answer = model.chat(NARRATOR, ask, 260, 0.9, obj(opening="string", tension="string"), GENERAL_SLOT)
     opening = field(answer, "opening", 130)
     if not opening:
         opening = thread["state"] if thread else f"{cast[0]}在{state['residents'][cast[0]]['place']}坐了下來，其他人也陸續到了。"
     return opening, field(answer, "tension", 70) or (thread["question"] if thread else "每個人今天想做的事都不一樣。")
+
+
+def scene_so_far(state, cast, where, opening, tension, said):
+    """Identical wording every time a resident is asked something, so the model can reuse what it has already read."""
+    present = "、".join(f"{n}（心情：{state['residents'][n]['mood']}）" for n in cast)
+    script = "\n".join(f"{m['speaker']}：{m['text']}" for m in said) or "（還沒有人開口）"
+    return f"【時間地點】{where}\n【正在發生】{opening}\n【大家在意的】{tension}\n【在場】{present}\n【對話】\n{script}\n\n"
+
+
+def intend(model, canon, state, name, cast, scene, slot):
+    """What this resident privately hopes for before anyone speaks. The others never see it."""
+    system = WORLD + "\n\n" + self_words(state, canon, name, [n for n in cast if n != name])
+    ask = f"{scene}在開口之前，寫下你（{name}）心裡真正的想法：你希望這件事最後變成怎樣，為什麼？這是你沒有說出口的話，用第一人稱，一句話，35 字內。"
+    thought = zhtext.speech(model.chat(system, ask, 90, 0.9, slot=slot), name, cast, 60)
+    return "" if zhtext.unsafe(thought) else thought
 
 
 def next_speaker(cast, said, rng):
@@ -320,21 +338,18 @@ def cue_for(turn, total, rng, used):
     return chosen
 
 
-def converse(model, state, canon, cast, where, opening, tension, earlier, rng, deadline):
+def converse(model, state, canon, cast, where, opening, tension, minds, earlier, rng, deadline):
     """The scene itself. Every line is one resident's own call; nobody speaks for anyone else."""
     said, used, failures = [], [], 0
     total = rng.randint(9, 12)
-    others_line = {n: f"{n}（心情：{state['residents'][n]['mood']}）" for n in cast}
     while len(said) < total and time.monotonic() < deadline:
         name = next_speaker(cast, said, rng)
         system = WORLD + "\n\n" + self_words(state, canon, name, [n for n in cast if n != name])
-        script = "\n".join(f"{m['speaker']}：{m['text']}" for m in said) or "（還沒有人開口）"
         shape = "只用一到三個極短的詞，像風聲或回聲。" if name == "森林" else "一到兩句，最多六十個字。"
         cue, nudge, line = cue_for(len(said), total, rng, used), "", ""
         for attempt in range(3):
-            user = (
-                f"【時間地點】{where}\n【正在發生】{opening}\n【大家在意的】{tension}\n【在場】{'、'.join(others_line[n] for n in cast)}\n"
-                f"【對話】\n{script}\n\n輪到你（{name}）說話。{cue}只寫你說出口的話，{shape}"
+            user = scene_so_far(state, cast, where, opening, tension, said) + (
+                (f"【你心裡想的，還沒告訴別人】{minds[name]}\n" if minds.get(name) else "") + f"輪到你（{name}）說話。{cue}只寫你說出口的話，{shape}"
                 f"不要寫名字、動作或引號；不要用重複別人的詞加問號來開頭；不要重複別人說過的意思。{nudge}"
             )
             raw = model.chat(system, user, 150, 0.95 + 0.1 * attempt, slot=cast.index(name))
@@ -373,25 +388,33 @@ def check_line(line, name, said, earlier):
     return None
 
 
-def reflect(model, state, canon, name, cast, where, opening, said, slot, day):
+def reflect(model, canon, name, told, cast, slot):
     """What this resident takes away. Two people may remember the same evening differently."""
-    others, person = [n for n in cast if n != name], state["residents"][name]
-    script = "\n".join(f"{m['speaker']}：{m['text']}" for m in said)
+    others = [n for n in cast if n != name]
     ask = (
-        f"【時間地點】{where}\n【當時發生】{opening}\n【對話】\n{script}\n\n對話結束了。以{name}的身分寫下：\n"
-        "memory：你之後會想起來的一件剛才發生的事，用第一人稱，要提到人名或東西（40 字內）。例：微光把最後一塊蛋糕分給我，我沒有說謝謝。\n"
+        f"{told[name][1]}對話結束了。以{name}的身分寫下：\n"
+        "memory：這次最值得記住的一件事，特別是約定、決定、爭執，或別人告訴你的事；用第一人稱，寫出是誰（40 字內）。例：微光說要等花自己開，我答應陪他等。\n"
         "mood：你現在的心情（6 字內）。\n"
-        "goal：你接下來想做的事，要具體；如果原本想做的事已經完成，或是你改變主意了，就換一件（24 字內）。\n"
+        "goal：因為剛才的對話，你接下來打算做的一件事（24 字內）。\n"
         "doing：離開之後你正在做什麼，不要寫主詞（20 字內）。例：把椅子搬到窗邊，等雨停。\n"
-        "toward：這次讓你印象最深的人。feeling：你和他的距離有沒有改變。note：用一句話形容你們現在的關係（14 字內）。"
+        "wish：你一直想做的那件事，現在怎麼樣了。new_wish：如果已經完成或不想做了，寫下新的心願（24 字內）；否則寫「無」。\n"
+        "toward：這次讓你印象最深的人。feeling：你和他的距離有沒有改變。note：你們現在的關係，用朋友或鄰居的說法（14 字內）。例：老是鬥嘴的鄰居。"
     )
-    schema = obj(memory="string", mood="string", goal="string", doing="string", toward=others, feeling=["更親近", "沒有改變", "有點疏遠"], note="string")
-    answer = model.chat(WORLD + "\n\n" + self_words(state, canon, name, others), ask, 300, 0.8, schema, slot)
+    schema = obj(memory="string", mood="string", goal="string", doing="string", wish=["還在努力", "完成了", "不想做了"], new_wish="string",
+                 toward=others, feeling=["更親近", "沒有改變", "有點疏遠"], note="string")
+    return model.chat(told[name][0], ask, 340, 0.8, schema, slot)
+
+
+def take_to_heart(state, name, cast, answer, day, chapter):
+    others, person = [n for n in cast if n != name], state["residents"][name]
     if not remember(person, day, field(answer, "memory", 60)):
         remember(person, day, f"和{'、'.join(others[:2])}在{person['place']}說了一會兒話。")
     person["mood"] = field(answer, "mood", 10).strip("。") or person["mood"]
     person["goal"] = field(answer, "goal", 40).strip("。") or person["goal"]
     person["doing"] = field(answer, "doing", 34).strip("。") or FALLBACK_DOING[person["place"]]
+    wish = field(answer, "new_wish", 40).strip("。")
+    if answer.get("wish") in ("完成了", "不想做了") and len(wish) > 3 and chapter - person["wish_since"] >= 12:
+        person["wish"], person["wish_since"] = wish, chapter
     other = answer.get("toward")
     if other in others:
         bond = person["bonds"].setdefault(other, {"score": 0, "note": "剛開始認識"})
@@ -402,20 +425,21 @@ def reflect(model, state, canon, name, cast, where, opening, said, slot, day):
 def record(model, db, thread, where, opening, said):
     """The chronicler's entry: what it was, what changed, what is still open."""
     script = "\n".join(f"{m['speaker']}：{m['text']}" for m in said)
-    matter = f"【這件事】{thread['title']}：{thread['state']}\n" if thread else ""
+    matter = f"【這件事】{thread['title']}\n核心問題：{thread['core']}\n之前的狀況：{thread['state']}\n" if thread else ""
     ask = (
         f"【時間地點】{where}\n{matter}【開場】{opening}\n【對話】\n{script}\n\n請記錄這一章：\n"
-        "title：章名，具體、有畫面，不要用「的迴響」「的邊界」這類抽象詞（12 字內）。\n"
-        "summary：發生了什麼事，誰做了什麼（60 字內）。\n"
-        "change：從今天起世界真的不一樣的地方，例如一個約定、一個決定、一件多出來或不見的東西；如果沒有就寫「沒有」（30 字內）。\n"
-        "state：這件事現在的狀況（40 字內）。\nquestion：接下來還沒解決的問題，要具體（28 字內）。\nresolved：這件事是否已經了結。"
+        "title：章名，像一句話或一件事，讓人想讀下去（12 字內）。例：沒有勝負的棋局、第一次下雨、在理解以前，先學會聆聽。不要用「A 與 B」的句型。\n"
+        "summary：說給沒看過的人聽，他們為了什麼聚在一起、意見哪裡不同、最後怎麼樣（70 字內）。\n"
+        "change：這一章之後真的不一樣的地方：做了什麼決定、約好了什麼、知道了什麼，或多了、少了什麼（30 字內）。如果沒有就寫「沒有」。\n"
+        "state：這件事現在的狀況（40 字內）。\n"
+        "question：接下來最讓人想知道的問題，要跟核心問題有關，不要問小細節（28 字內）。\nresolved：核心問題是否已經有了結果。"
     )
     titles = {c["title"] for c in db["chapters"]}
     answer, title = {}, ""
     for attempt in range(2):
         answer = model.chat(NARRATOR, ask, 380, 0.75 + 0.2 * attempt, obj(title="string", summary="string", change="string", state="string", question="string", resolved="boolean"), GENERAL_SLOT)
         title = field(answer, "title", 18).strip("。，《》")
-        if title and title not in titles:
+        if title and title not in titles and not ("與" in title and any("與" in c["title"] for c in db["chapters"][-4:])):
             break
     change = field(answer, "change", 48)
     return {
@@ -432,12 +456,12 @@ def daily_life(model, state, canon, cast, where):
     for name in away:
         person = state["residents"][name]
         company = [n for n in away if n != name and state["residents"][n]["place"] == person["place"]]
-        rows.append(f"- {name}：在{person['place']}{'，' + '、'.join(company) + '也在' if company else ''}；想做的事：{person['goal']}；上次在做：{person['doing']}")
+        rows.append(f"- {name}：在{person['place']}{'，' + '、'.join(company) + '也在' if company else ''}；接下來打算：{person['goal']}；上次在做：{person['doing']}")
         person["doing"] = FALLBACK_DOING[person["place"]]
     ask = (
         f"【時間】{where.split('，')[0]}，{where.split('，')[1]}\n【今天在別處的居民】\n" + "\n".join(rows) +
-        "\n\n替每個人寫一句他此刻正在做的小事，要符合地點和他想做的事，具體、看得到，不要寫主詞，不要和上次一樣（每句 20 字內）。"
-        "例：替空椅子補上一道影子。森林只用兩三個短詞。"
+        "\n\n替每個人寫一句他此刻正在做的事，要符合他在的地方和打算做的事，不要寫主詞，不要和上次一樣（每句 20 字內）。"
+        "例：替空椅子補上一道影子。例：把鉛筆借給每一個路過的人。森林只用兩三個短詞。"
     )
     answer = model.chat(NARRATOR, ask, 60 + 45 * len(away), 0.9, obj(**{n: "string" for n in away}), GENERAL_SLOT)
     for name in away:
@@ -466,7 +490,11 @@ def advance(state, canon, db, model, now, budget=1500):
     earlier = zhtext.index([m["text"] for c in db["chapters"][-400:] for m in c["messages"]] + [v for r in canon["residents"].values() for v in r["voice"]])
     opening, tension = set_scene(model, state, canon, db, thread, cast, where)
     print(f"  【開場】{opening}\n  【分歧】{tension}", flush=True)
-    said = converse(model, state, canon, cast, where, opening, tension, earlier, rng, started + budget * 0.6)
+    scene, minds = scene_so_far(state, cast, where, opening, tension, []), {}
+    for slot, name in enumerate(cast):
+        minds[name] = intend(model, canon, state, name, cast, scene, slot)
+        print(f"  （{name}心想：{minds[name] or '……'}）", flush=True)
+    said = converse(model, state, canon, cast, where, opening, tension, minds, earlier, rng, started + budget * 0.6)
 
     # From here on the conversation is worth keeping even if a later call fails.
     entry = {"title": "", "summary": "", "change": "", "state": "", "question": "", "resolved": False}
@@ -474,13 +502,17 @@ def advance(state, canon, db, model, now, budget=1500):
         entry = record(model, db, thread, where, opening, said)
     except ModelUnavailable as error:
         print("  chronicler unavailable:", error, file=sys.stderr)
+    # Everyone is asked before anyone changes, so no one reads another's mind through the prompt.
+    told = {n: (WORLD + "\n\n" + self_words(state, canon, n, [o for o in cast if o != n]), scene_so_far(state, cast, where, opening, tension, said)) for n in cast}
+    answers = {}
     for slot, name in enumerate(cast):
-        state["residents"][name]["last_scene"] = chapter
         try:
-            reflect(model, state, canon, name, cast, where, opening, said, slot, day)
+            answers[name] = reflect(model, canon, name, told, cast, slot)
         except ModelUnavailable as error:
             print(f"  {name} could not reflect:", error, file=sys.stderr)
-            remember(state["residents"][name], day, f"和{'、'.join(n for n in cast if n != name)}在{place}說了一會兒話。")
+    for name in cast:
+        state["residents"][name]["last_scene"] = chapter
+        take_to_heart(state, name, cast, answers.get(name, {}), day, chapter)
     try:
         daily_life(model, state, canon, cast, where)
     except ModelUnavailable as error:
@@ -498,6 +530,7 @@ def advance(state, canon, db, model, now, budget=1500):
         "time": now.isoformat(), "day": day, "place": place, "period": period_of(now),
         "weather": weather_words(state["weather"], period_of(now), now.astimezone(TAIPEI).month),
         "thread": thread["title"] if thread else None, "change": entry["change"] or None, "opening": opening, "messages": said,
+        "minds": {n: t for n, t in minds.items() if t and any(m["speaker"] == n for m in said)},
     }
 
 

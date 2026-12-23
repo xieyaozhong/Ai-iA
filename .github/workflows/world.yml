@@ -1,27 +1,23 @@
 name: World chronicle
+# Four chapters a day (00:17, 06:17, 12:17, 18:17 UTC). GitHub often runs schedules late or skips
+# them, so this looks every hour and writes a chapter only when one is due.
 on:
   schedule:
-    - cron: '17 */6 * * *'
+    - cron: '17 * * * *'
   workflow_dispatch:
   push:
     branches: [main]
     paths:
       - '.github/workflows/world.yml'
-      - 'index.html'
-      - 'scripts/advance.py'
-      - 'scripts/plaza_reply.py'
-      - 'scripts/sync_guestbook.py'
-      - 'guestbook.html'
-      - 'portal.html'
-      - 'plaza.html'
-      - 'beacon.html'
-      - 'passports.html'
-      - 'portal.css'
-      - 'api/protocol.json'
-      - 'scripts/build_public.py'
-      - 'agents/**'
+      - '.github/ISSUE_TEMPLATE/**'
+      - '*.html'
+      - '*.css'
       - 'llms.txt'
-      - '.github/ISSUE_TEMPLATE/guestbook.yml'
+      - 'scripts/**'
+      - 'tests/**'
+      - 'agents/**'
+      - 'data/canon.json'
+      - 'api/protocol.json'
 permissions:
   contents: write
   issues: read
@@ -31,50 +27,80 @@ concurrency:
   group: undefined-world
   cancel-in-progress: false
 jobs:
-  advance:
+  check:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      due: ${{ steps.due.outputs.due }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
-      - name: Append chronicle
+          persist-credentials: false
+      - id: due
+        run: python3 scripts/advance.py --check-due
+  world:
+    needs: check
+    if: github.event_name != 'schedule' || needs.check.outputs.due == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Test
+        if: github.event_name == 'push'
+        run: python3 -m unittest discover -s tests -b
+      - name: Wake the residents' model
+        if: github.event_name != 'push' && env.OPENAI_API_KEY == ''
+        continue-on-error: true
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: bash scripts/local_model.sh
+      - name: Write the next chapter
         if: github.event_name != 'push'
         env:
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          OPENAI_MODEL: ${{ vars.OPENAI_MODEL || 'gpt-4o-mini' }}
-        run: python scripts/advance.py
+          GITHUB_TOKEN: ${{ github.token }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
+          OPENAI_BASE_URL: ${{ vars.OPENAI_BASE_URL }}
+        run: python3 scripts/advance.py
       - name: Sync moderated guestbook
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: python scripts/sync_guestbook.py
-      - name: Build public discovery and passports
-        run: python scripts/build_public.py
-      - name: Validate archive
+        run: python3 scripts/sync_guestbook.py
+      - name: Build public pages and feeds
         run: |
-          python -m py_compile scripts/advance.py scripts/sync_guestbook.py scripts/build_public.py scripts/plaza_reply.py agents/mcp_server.py agents/visitor.py
-          python -m json.tool data/chronicle.json > /dev/null
-          python scripts/advance.py --book-only
-      - name: Persist history
+          python3 scripts/advance.py --book-only
+          python3 scripts/build_public.py
+          python3 -m json.tool data/chronicle.json > /dev/null
+          python3 -m json.tool data/state.json > /dev/null
+      - name: Keep the record
         run: |
           git config user.name 'undefined-world[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add data/chronicle.json data/guestbook.json BOOK.md chapters api/world.json api/passports.json api/beacon.json feed.xml sitemap.xml
+          git add data BOOK.md chapters api feed.xml sitemap.xml
           if ! git diff --cached --quiet; then
-            git commit -m "Advance world chronicle"
-            git push origin HEAD:main
+            python3 -c "import json;c=json.load(open('data/chronicle.json'))['chapters'][-1];print(f\"Chapter {c['id']}: {c['title']}\")" > /tmp/message
+            git commit -q -F /tmp/message
+            for attempt in 1 2 3 4; do
+              git push origin HEAD:main && break
+              [ "$attempt" = 4 ] && exit 1
+              sleep $((attempt * 5)); git pull --rebase origin main
+            done
           fi
       - name: Prepare public website
         run: |
           mkdir -p _site/data
-          cp index.html guestbook.html plaza.html portal.html passports.html beacon.html portal.css llms.txt BOOK.md feed.xml sitemap.xml .nojekyll _site/
+          cp ./*.html ./*.css llms.txt BOOK.md feed.xml sitemap.xml .nojekyll _site/
           cp -r chapters api _site/
-          cp data/chronicle.json data/guestbook.json _site/data/
+          cp data/chronicle.json data/state.json data/guestbook.json _site/data/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
   deploy:
-    needs: advance
+    needs: world
     runs-on: ubuntu-latest
     environment:
       name: github-pages

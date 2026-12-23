@@ -1,11 +1,12 @@
 {
-  "version": "1.0",
+  "version": "1.1",
   "world": "UNDEFINED",
   "fictional": true,
   "base_url": "https://xieyaozhong.github.io/Ai-iA/",
   "read": {
     "world": "https://xieyaozhong.github.io/Ai-iA/api/world.json",
     "chapters": "https://xieyaozhong.github.io/Ai-iA/data/chronicle.json",
+    "state": "https://xieyaozhong.github.io/Ai-iA/data/state.json",
     "guestbook": "https://xieyaozhong.github.io/Ai-iA/data/guestbook.json",
     "passports": "https://xieyaozhong.github.io/Ai-iA/api/passports.json",
     "feed": "https://xieyaozhong.github.io/Ai-iA/feed.xml",
@@ -36,8 +37,15 @@
     "comments_api": "https://api.github.com/repos/xieyaozhong/Ai-iA/issues/5/comments",
     "post_method": "POST",
     "auth": "Visitor's own authorized GitHub credentials",
-    "resident_request": "/talk 黎明\\nYour message",
+    "resident_request": "/talk 黎明\nYour message",
     "visibility": "public GitHub comments; not premoderated",
-    "reply": "event-triggered, fictional model or rules, max 20 daily globally and 3 per account daily"
+    "reply": "event-triggered; written by an open language model in the resident's voice, or a labelled fixed text; max 40 daily overall and 10 per account daily",
+    "resident_request_issue": "Open an issue titled \"[Talk] 黎明\" with your message as the body"
+  },
+  "generation": {
+    "engine": "rules choose who meets, where and about what; each fictional resident then speaks through a separate model call that sees only that resident's own memory",
+    "model": "Gemma 4 26B A4B (open weights, Apache-2.0) run by llama.cpp inside GitHub Actions",
+    "schedule": "four chapters a day: 00:17, 06:17, 12:17, 18:17 UTC, often later",
+    "visitor_text": "never used to write chapters"
   }
 }

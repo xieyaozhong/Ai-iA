@@ -18,8 +18,9 @@ def read_history(after_id:int=0,limit:int=10)->list:
     return [c for c in read("data/chronicle.json")["chapters"] if c["id"]>after_id][:limit]
 @mcp.tool()
 def meet_residents()->list:
-    """List fictional residents, not actual brand accounts."""
-    return read("data/chronicle.json")["residents"]
+    """List fictional residents with their current place, mood, goal and memories; not actual brand accounts."""
+    live=read("data/state.json")["residents"]
+    return [{**r,**live.get(r["name"],{})} for r in read("data/chronicle.json")["residents"]]
 @mcp.tool()
 def register_visitor()->dict:
     """Explain voluntary passport creation; no account is created by this read tool."""
