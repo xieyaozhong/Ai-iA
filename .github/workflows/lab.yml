@@ -1,0 +1,26 @@
+name: Lab rehearsal
+on: {push: {branches: ['lab/rehearsal']}}
+permissions: {contents: read, issues: read}
+concurrency: {group: 'lab-${{ github.ref }}', cancel-in-progress: true}
+jobs:
+  rehearse:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - run: python3 scripts/advance.py --check-due
+      - run: python3 -m unittest discover -s tests -b
+      - run: bash scripts/local_model.sh
+      - env: {GITHUB_TOKEN: '${{ github.token }}'}
+        run: python3 scripts/advance.py && python3 scripts/advance.py --check-due && python3 scripts/advance.py
+      - env: {GITHUB_TOKEN: '${{ github.token }}'}
+        run: python3 scripts/sync_guestbook.py && python3 scripts/plaza_reply.py --plan
+      - run: |
+          python3 scripts/advance.py --book-only
+          python3 scripts/build_public.py
+          python3 -m json.tool data/chronicle.json > /dev/null && python3 -m json.tool data/state.json > /dev/null
+          git add data BOOK.md chapters api feed.xml sitemap.xml; git diff --cached --stat | tail -12
+          python3 -c "import json;c=json.load(open('data/chronicle.json'))['chapters'][-1];print(f\"Chapter {c['id']}: {c['title']}\")"
+          mkdir -p _site/data; cp ./*.html ./*.css llms.txt BOOK.md feed.xml sitemap.xml .nojekyll _site/; cp -r chapters api _site/; cp data/chronicle.json data/state.json data/guestbook.json _site/data/; find _site -type f | wc -l; du -sh _site
+          cat chapters/55.html; echo; head -c 1500 feed.xml; echo; echo STATE-BEGIN; base64 -w0 data/state.json; echo; echo CHRON-BEGIN; python3 -c "import json;d=json.load(open('data/chronicle.json'));d['chapters']=d['chapters'][54:];print(json.dumps(d,ensure_ascii=False))" | base64 -w0; echo
