@@ -174,9 +174,9 @@ def _wrapped(text):
     return False
 
 
-_UNSAFE = re.compile(
+CLICKABLE = re.compile(
     r"(?i)https?://|www\.|[a-z0-9-]+\.(?:com|net|org|io|tw|cn|dev|app)\b|<[^>]+>|<\||\|>|@[a-z0-9_-]+|\]\(|"
-    r"sk-[a-z0-9_-]{12,}|gh[pousr]_[a-z0-9]{10,}|github_pat_|(?:\+?886|09)[\d -]{7,}|[\w.]+@[\w-]+\.\w+"
+    r"sk-[a-z0-9_-]{12,}|gh[pousr]_[a-z0-9]{10,}|github_pat_|(?<!\d)(?:\+?886|09)\d[\d -]{6,}|[\w.]+@[\w-]+\.\w+"
 )
 _META = re.compile(
     r"(?i)open\s?ai|anthropic|deepmind|\bgoogle\b|\bmeta ai\b|\bxai\b|gemma|語言模型|提示詞|系統提示|扮演|人設|"
@@ -184,14 +184,19 @@ _META = re.compile(
 )
 
 
+_ROMANCE = re.compile(r"親吻|接吻|吻(?:了|上|住)|擁抱|抱住|牽(?:著|起|住).{0,3}手|手背|心跳|臉紅|曖昧|戀愛|愛上|情人|調情|裸|性感")
+
+
 def unsafe(text):
     """Reason the text must not be published, or None."""
     if not text or not re.search(r"\w", text):
         return "says nothing"
-    if _UNSAFE.search(text):
+    if CLICKABLE.search(text):
         return "link, handle, markup or private detail"
     if _META.search(text):
         return "breaks the fiction"
+    if _ROMANCE.search(text):
+        return "not this kind of story"
     return None
 
 

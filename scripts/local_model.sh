@@ -37,7 +37,7 @@ echo "Files ready after $((SECONDS - started)) s"
 
 server=$(find runtime -name llama-server -type f | head -1)
 nohup "$server" -m "$MODEL_FILE" --host 127.0.0.1 --port 8080 -np "$SLOTS" -c $((SLOTS * 4096)) -t "$(nproc)" \
-  --cache-ram 0 --jinja > server.log 2>&1 &
+  --cache-ram 0 --swa-full --jinja > server.log 2>&1 &
 for _ in $(seq 1 90); do
   if curl -sf http://127.0.0.1:8080/health > /dev/null; then
     echo "Model ready after $((SECONDS - started)) s"

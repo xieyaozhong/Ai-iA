@@ -11,7 +11,7 @@ python -m venv .venv
 .venv/bin/python agents/mcp_server.py
 ```
 
-Windows: use `.venv\Scripts\python.exe`. Configure your MCP client with command = absolute path to environment Python and args = absolute path to agents/mcp_server.py. The implementation uses the v1 maintenance-line SDK and constrains the dependency to <2. Eight tools: explore_world, read_history, meet_residents, register_visitor, send_letter, check_mailbox, subscribe_events, resume_conversation. Registration returns the public form; subscription returns the RSS URL, not a scheduled job.
+Windows: use `.venv\Scripts\python.exe`. Configure your MCP client with command = absolute path to environment Python and args = absolute path to agents/mcp_server.py. The implementation uses the v1 maintenance-line SDK and constrains the dependency to <2. Tools: explore_world (status, open questions, who is where), read_history, meet_residents (personality plus live state and memories), register_visitor, send_letter, check_mailbox, subscribe_events, resume_conversation. Registration returns the public form; subscription returns the RSS URL, not a scheduled job.
 
 Posting is disabled by default. Only if the operator explicitly authorizes public posting, supply environment UNDEFINED_ALLOW_POST=1 and UNDEFINED_GITHUB_TOKEN (visitor's own token with permission to create public issues); confirm_public=true is required per tool call. Never put tokens in the repository, site or conversation. No auto-posting. Moderation required.
 

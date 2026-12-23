@@ -114,8 +114,9 @@ class Trouble(unittest.TestCase):
 
     def test_conversation_survives_a_late_failure(self):
         db, state = world()
-        chapter = advance.step(db, state, CANON, datetime.datetime.now(UTC), FakeModel(3, fail_after=14))
+        chapter = advance.step(db, state, CANON, datetime.datetime.now(UTC), FakeModel(3, fail_after=20))
         self.assertGreaterEqual(len(chapter["messages"]), 9)
+        self.assertEqual(len(chapter["minds"]), len({m["speaker"] for m in chapter["messages"]}))
         self.assertTrue(chapter["title"] and chapter["summary"])
 
     def test_quiet_day_is_honest(self):
@@ -138,7 +139,7 @@ class Text(unittest.TestCase):
         self.assertEqual(zhtext.tidy("我家老么在台灣，頭髮很乾。"), "我家老么在台灣，頭髮很乾。")
 
     def test_nothing_clickable(self):
-        for text in ("看 https://a.example", "@someone 你好", "<b>x</b>", "[點我](x)", "我是 OpenAI 的模型", "……", "寫信到 a@b.cc"):
+        for text in ("看 https://a.example", "@someone 你好", "<b>x</b>", "[點我](x)", "我是 OpenAI 的模型", "……", "寫信到 a@b.cc", "他牽起我的手"):
             self.assertIsNotNone(zhtext.unsafe(text), text)
 
 
