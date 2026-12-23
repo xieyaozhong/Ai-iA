@@ -1,0 +1,55 @@
+name: Lab model trial
+on:
+  push:
+    branches: ['lab/**']
+permissions:
+  contents: read
+concurrency:
+  group: lab-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  trial:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-24.04-arm, asset: 'ubuntu-arm64', repo: google/gemma-4-E4B-it-qat-q4_0-gguf, pick: 'q4_0'}
+          - {os: ubuntu-24.04-arm, asset: 'ubuntu-arm64', repo: google/gemma-4-12B-it-qat-q4_0-gguf, pick: 'q4_0'}
+          - {os: ubuntu-24.04, asset: 'ubuntu-x64', repo: google/gemma-4-12B-it-qat-q4_0-gguf, pick: 'q4_0'}
+          - {os: ubuntu-24.04-arm, asset: 'ubuntu-arm64', repo: unsloth/Qwen3.5-9B-GGUF, pick: 'Q4_K_M'}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Machine
+        run: |
+          nproc; free -m | head -2; df -h / | tail -1; lscpu | grep -E 'Model name|Flags' | cut -c1-600
+      - name: Fetch llama.cpp
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: |
+          mkdir -p ~/llm && cd ~/llm
+          gh api repos/ggml-org/llama.cpp/releases/tags/v1.2.0 --jq '.tag_name, (.assets[]|[.name,.size,.digest]|@tsv)' | head -60 || true
+          gh api 'repos/ggml-org/llama.cpp/releases?per_page=6' --jq '.[]|[.tag_name,.prerelease,.published_at,(.assets|length)]|@tsv' || true
+          TAG=$(gh api 'repos/ggml-org/llama.cpp/releases?per_page=30' --jq '[.[]|select([.assets[].name]|any(test("bin-${{ matrix.asset }}\\.tar\\.gz$")))][0].tag_name')
+          echo "using $TAG"
+          gh release download "$TAG" -R ggml-org/llama.cpp -p '*bin-${{ matrix.asset }}.tar.gz'
+          ls -la; sha256sum *.tar.gz; mkdir -p bin && tar xzf *.tar.gz -C bin; find bin -name 'llama-server*' | head
+      - name: Fetch model
+        run: |
+          cd ~/llm
+          curl -sSfL "https://huggingface.co/api/models/${{ matrix.repo }}" | python3 -c "import json,sys;d=json.load(sys.stdin);print('sha',d['sha'],'gated',d.get('gated'))"
+          curl -sSfL "https://huggingface.co/api/models/${{ matrix.repo }}/tree/main" > tree.json
+          python3 -c "import json;[print(f['path'],f.get('size'),(f.get('lfs') or {}).get('oid')) for f in json.load(open('tree.json')) if f['path'].endswith('.gguf')]"
+          F=$(python3 -c "import json;print([f['path'] for f in json.load(open('tree.json')) if f['path'].lower().endswith('.gguf') and '${{ matrix.pick }}'.lower() in f['path'].lower() and 'mmproj' not in f['path'].lower() and 'mtp' not in f['path'].lower() and 'draft' not in f['path'].lower()][0])")
+          echo "file $F"; time curl -sSfL -o model.gguf "https://huggingface.co/${{ matrix.repo }}/resolve/main/$F"; ls -la model.gguf
+      - name: Serve
+        run: |
+          cd ~/llm; S=$(find bin -name llama-server -type f | head -1)
+          nohup "$S" -m model.gguf --host 127.0.0.1 --port 8080 -c 20480 -np 5 -t 4 --cache-ram 0 --jinja > server.log 2>&1 &
+          for i in $(seq 1 120); do curl -sf http://127.0.0.1:8080/health >/dev/null && break; sleep 2; done
+          curl -s http://127.0.0.1:8080/health; echo; free -m | head -2; tail -5 server.log
+      - name: Trial
+        run: python3 lab/trial.py
+      - name: Memory and server tail
+        if: always()
+        run: free -m | head -2; tail -25 ~/llm/server.log
