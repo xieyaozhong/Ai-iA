@@ -97,6 +97,8 @@ _CJK = r"\u3400-\u9fff\u3000-\u303f\uff00-\uffef"
 
 
 def to_taiwan(text):
+    if len(re.findall(r"[\u3040-\u30ff]", text)) >= 2:
+        return text  # Japanese shares some of these characters and uses them correctly
     converted = text.translate(_TABLE)
     if converted != text or _SIMPLIFIED_HINT.search(text):
         converted = converted.translate(_SHARED)
