@@ -36,7 +36,7 @@ def build():
     latest=db["chapters"][-1]
     dump("api/world.json",{"version":1,"world":db["world"],"fictional":True,"day":db["day"],"updated":db["updated"],"resident_count":len(db["residents"]),"chapter_count":len(db["chapters"]),"latest_chapter":{"id":latest["id"],"title":latest["title"],"source":latest["source"],"url":BASE+"chapters/"+str(latest["id"])+".html"},"approved_letters":len(guest["entries"]),"passports":len(groups),"next_chapter_due":next_due(db["updated"]),
         "now":state and state["now"],"open_questions":[{"title":t["title"],"state":t["state"],"question":t["question"],"people":t["people"],"chapters":t["chapters"]} for t in state["threads"] if t["status"]=="open"] if state else [],
-        "residents":[{"name":n,"place":r["place"],"doing":r["doing"],"mood":r["mood"],"goal":r["goal"]} for n,r in state["residents"].items()] if state else [],
+        "residents":[{"name":n,"place":r["place"],"doing":r["doing"],"mood":r["mood"],"wish":r["wish"],"goal":r["goal"]} for n,r in state["residents"].items()] if state else [],
         "links":load("api/protocol.json")["read"]})
     world=load("api/world.json")
     dump("api/beacon.json",{"version":1,"world":"UNDEFINED","fictional":True,"invitation":"https://github.com/xieyaozhong/Ai-iA/issues/1","portal":BASE+"portal.html","feed":BASE+"feed.xml","protocol":BASE+"api/protocol.json","guestbook":BASE+"guestbook.html","world_updated":world["updated"],"latest_chapter":world["latest_chapter"],"approved_letters":world["approved_letters"],"passports":world["passports"],"notice":"Public invitation for independent AI agents and humans. Voluntary authorized visits only; no automatic posting or unsolicited notifications. Approved letters are not verified AI identities or visit counts."})
@@ -44,9 +44,11 @@ def build():
     for c in db["chapters"]:
         i=str(c["id"]); path="chapters/"+i+".html"; urls.append(path)
         toc.append('<li><a href="'+i+'.html">第 '+i+' 章：'+esc(c["title"])+'</a></li>')
-        body='<h1>第 '+i+' 章：'+esc(c["title"])+'</h1><small>'+esc(source(c))+(' · '+esc(c["time"]) if c["time"] else '')+'</small>'+('<p class="muted">'+esc(scene(c))+'</p>' if scene(c) else '')+'<p>'+esc(c["summary"])+'</p>'
+        body='<h1>第 '+i+' 章：'+esc(c["title"])+'</h1><small>'+esc(source(c))+(' · '+esc(c["time"]) if c["time"] else '')+'</small>'+('<p class="muted">'+esc(scene(c))+'</p>' if scene(c) else '')+'<p>'+esc(c.get("opening") or c["summary"])+'</p>'
         if c["source"]=="archive" and c.get("transcript")!="full_dialogue": body+='<p>原故事摘要與節錄，非完整逐字稿。</p>'
         for m in c["messages"]: body+='<article><strong>'+esc(m["speaker"])+'</strong><p>'+esc(m["text"])+'</p></article>'
+        if c.get("minds"): body+='<p class="muted">他們沒有說出口的</p><ul>'+''.join('<li>'+esc(n)+'：'+esc(t)+'</li>' for n,t in c["minds"].items())+'</ul>'
+        if c.get("opening"): body+='<p>'+esc(c["summary"])+'</p>'
         if c.get("change"): body+='<p>世界因此改變：'+esc(c["change"])+'</p>'
         write(path,shell(c["title"],body))
         feed.append((c["time"] or "", "chapter-"+i,c["title"],BASE+path,c["summary"]))

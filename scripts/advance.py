@@ -45,9 +45,11 @@ def render_book(db):
         scene = "・".join(x for x in (f"世界第 {c['day']} 日" if c.get("day") else "", c.get("period"), c.get("place"), c.get("weather")) if x)
         lines += [f'## 第 {c["id"]} 章：{c["title"]}', "", f'來源：{source} | {c["time"] or "原故事典藏"}', ""]
         lines += [scene, ""] if scene else []
-        lines += [c["summary"], ""]
+        lines += [c.get("opening") or c["summary"], ""]
         for m in c["messages"]:
             lines += [f'**{m["speaker"]}**：{m["text"]}', ""]
+        if c.get("opening"):
+            lines += [c["summary"], ""]
         if c.get("change"):
             lines += [f'_世界因此改變：{c["change"]}_', ""]
     return "\n".join(lines) + "\n"

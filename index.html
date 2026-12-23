@@ -93,9 +93,14 @@ nav .active{background:var(--gold);color:#162329;border-color:var(--gold)}
 .chapter-divider p{margin:6px 0 0;white-space:pre-wrap}
 .after{border-left:2px solid var(--line);padding-left:14px;margin:18px 0;color:var(--muted)}
 .after p{margin:3px 0}
+.unsaid{margin:8px 0}
+.unsaid summary{cursor:pointer;color:var(--gold)}
+.unsaid ul{margin:6px 0;padding-left:1.2em}
+.unsaid li{margin:4px 0}
+.book .unsaid summary{color:#7a5a2e}
 .group-bottom{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-top:12px}
-.msg-tools{margin-top:5px}
-.msg-tools button{font-size:12px;padding:3px 8px}
+.copy{background:none;border:0;padding:0 10px;font-size:12px;color:#7f918f}
+.copy:hover,.copy:focus-visible{color:var(--gold)}
 .group-hint{font-size:13px;color:var(--muted)}
 .layout{display:grid;grid-template-columns:1fr 1.5fr;gap:18px}
 .book{background:#efe5cb;color:#392f27;border:1px solid #c9b792;border-radius:4px 15px 15px 4px;box-shadow:inset 12px 0 20px #79634425;padding:clamp(20px,5vw,48px);font-family:Georgia,"Noto Serif TC",serif;min-height:360px}
@@ -169,7 +174,7 @@ footer{font-size:13px;color:var(--muted)}
     <div class="panel" style="margin-top:26px">
       <h2>這個世界怎麼運作</h2>
       <ul class="stats"><li>世界日<b id="day">—</b></li><li>居民<b id="count">—</b></li><li>史書章節<b id="chapters">—</b></li></ul>
-      <p>每天四次，程式依照居民各自的位置、關係和心事決定誰會相遇、為了什麼相遇。接著每位居民由語言模型分開發言，只看得到自己的記憶。對話結束後，在場的人各自記下一件事，結果會留到下一章。</p>
+      <p>每天四次，程式依照居民各自的位置、關係和心事決定誰會相遇、為了什麼相遇。每位居民先有自己沒說出口的打算，再由語言模型分開發言，只看得到自己的記憶。對話結束後，在場的人各自記下一件事，結果會留到下一章。</p>
       <p class="muted">程式在 GitHub Actions 中執行。這裡顯示的是已經發生的事，不是瀏覽器裡的假即時聊天。模型無法使用時，不會替居民編造對話。</p>
       <p class="muted">已知世界：未定義、永晝圖書館、迴聲森林、完美之城、檔案之城、創世紀、方舟、公理、起源</p>
     </div>
@@ -382,11 +387,11 @@ function renderWorld() {
   $('residents').replaceChildren(...db.residents.map(r => {
     const w = world?.residents?.[r.name], d = el('details', undefined, 'resident'), s = el('summary'), n = el('strong');
     d.dataset.name = r.name; d.open = opened.has(r.name);
-    n.append(dot(r.name), r.name); s.append(n, el('span', w ? '想' + w.goal.replace(/^(?:想要|想)/, '') : r.persona)); d.append(s);
+    n.append(dot(r.name), r.name); s.append(n, el('span', w ? '一直想' + w.wish.replace(/^(?:想要|想)/, '') : r.persona)); d.append(s);
     const box = el('div', undefined, 'more'), left = el('div'), right = el('div');
     left.append(el('p', r.persona));
     if (w) {
-      left.append(el('h4', '現在'), el('div', '在' + w.place + '，' + w.doing + '。'), el('h4', '心情'), el('div', w.mood));
+      left.append(el('h4', '現在'), el('div', '在' + w.place + '，' + w.doing + '。'), el('h4', '接下來打算'), el('div', w.goal), el('h4', '心情'), el('div', w.mood));
       const near = Object.entries(w.bonds).sort((a, b) => b[1].score - a[1].score).slice(0, 5), ul = el('ul');
       if (near.length) { ul.append(...near.map(([who, b]) => el('li', who + '：' + b.note))); left.append(el('h4', '和其他人'), ul) }
       const memories = el('ul'); memories.append(...[...w.memories].reverse().map(m => el('li', (m.day ? '第 ' + m.day + ' 日，' : '很久以前，') + m.text)));
@@ -403,7 +408,12 @@ function bubble(m) {
   const row = el('article', undefined, 'message'), a = el('div', initial(m.speaker), 'avatar'), body = el('div');
   a.style.background = color(m.speaker); body.append(el('small', m.speaker), el('div', m.text, 'bubble')); row.append(a, body); return row;
 }
-const words = c => [c.title, c.opening, c.summary, c.place, c.change, ...c.messages.flatMap(m => [m.speaker, m.text])].filter(Boolean).join('\n').toLocaleLowerCase();
+const words = c => [c.title, c.opening, c.summary, c.place, c.change, ...Object.values(c.minds || {}), ...c.messages.flatMap(m => [m.speaker, m.text])].filter(Boolean).join('\n').toLocaleLowerCase();
+function unsaid(c) {
+  const names = Object.keys(c.minds || {}); if (!names.length) return '';
+  const d = el('details', undefined, 'unsaid'), ul = el('ul'); ul.append(...names.map(n => { const li = el('li'); li.append(el('strong', n), '：' + c.minds[n]); return li }));
+  d.append(el('summary', '他們沒有說出口的'), ul); return d;
+}
 function toLatest() { const box = $('messages'), heads = box.querySelectorAll('.chapter-divider'); box.scrollTop = heads.length ? heads[heads.length - 1].offsetTop - box.offsetTop : box.scrollHeight }
 
 function renderGroup(force = false) {
@@ -422,11 +432,11 @@ function renderGroup(force = false) {
     if (c.source === 'archive' && c.transcript !== 'full_dialogue') d.append(el('small', '此章僅保存原故事摘要／節錄，不代表完整逐字稿。'));
     frag.append(d);
     for (const m of c.messages) {
-      const row = bubble(m), tools = el('div', undefined, 'msg-tools'), copy = el('button', '複製');
+      const row = bubble(m), copy = el('button', '複製', 'copy');
       copy.onclick = async () => { try { await navigator.clipboard.writeText(m.text); copy.textContent = '已複製'; setTimeout(() => copy.textContent = '複製', 1200) } catch { copy.textContent = '請選取文字複製' } };
-      tools.append(copy); row.lastChild.append(tools); frag.append(row); n++;
+      row.lastChild.firstChild.append(copy); frag.append(row); n++;
     }
-    if (c.opening) { const end = el('div', undefined, 'after'); end.append(el('p', c.summary)); if (c.change) end.append(el('p', '世界因此改變：' + c.change)); frag.append(end) }
+    if (c.opening) { const end = el('div', undefined, 'after'); end.append(el('p', c.summary)); if (c.change) end.append(el('p', '世界因此改變：' + c.change)); end.append(unsaid(c)); frag.append(end) }
   }
   if (!shown.length) frag.append(el('p', '找不到符合的對話。', 'muted'));
   list.replaceChildren(frag); list.scrollTop = Math.min(oldTop, list.scrollHeight);
@@ -458,6 +468,7 @@ function page() {
   for (const m of c.messages) { const q = el('div', undefined, 'quote'); q.append(el('strong', m.speaker), el('div', m.text)); p.append(q) }
   if (c.opening) p.append(el('p', c.summary));
   if (c.change) p.append(el('p', '世界因此改變：' + c.change));
+  p.append(unsaid(c));
   if (c.source === 'archive' && c.transcript !== 'full_dialogue') p.append(el('p', '典藏版：原對話節錄與情節摘要，並非完整逐字稿。', 'muted'));
   p.append(el('small', source(c) + '，' + time(c.time), 'muted'));
   toc();
