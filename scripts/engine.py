@@ -155,7 +155,7 @@ def remember(person, day, text):
 
 # ---------------------------------------------------------------- choosing the situation
 
-def choose_thread(state, canon, rng, chapter, period):
+def choose_thread(state, rng, chapter):
     """Continue something unresolved, start something new, or let the day be ordinary."""
     live = [t for t in state["threads"] if t["status"] == "open"]
     fresh = [t for t in live if t["beats"] == 0 and t.get("opening")]
@@ -163,7 +163,7 @@ def choose_thread(state, canon, rng, chapter, period):
         return fresh[0], "continue"
     roll = rng.random()
     if len(live) < 3 or (len(live) < MAX_THREADS and roll < 0.24):
-        return new_thread(state, canon, rng, chapter, period), "new"
+        return None, "new"
     if roll > 0.90:
         return None, "quiet"
 
@@ -174,7 +174,30 @@ def choose_thread(state, canon, rng, chapter, period):
     return pick(rng, [(t, pull(t)) for t in live]), "continue"
 
 
-def new_thread(state, canon, rng, chapter, period):
+def invent(model, state, canon, db, rng, period):
+    """Let the world come up with its own next event, out of what it has already been through."""
+    hopes = "\n".join(f"- {n}：{state['residents'][n]['wish']}" for n in rng.sample(sorted(state["residents"]), 5))
+    lately = "\n".join(f"- {c['title']}：{c['summary']}" for c in db["chapters"][-5:])
+    ask = (
+        f"【最近幾章】\n{lately}\n【有些居民一直想做的事】\n{hopes}\n【已經發生過的事，不要重複】{'、'.join(state['used_seeds'][-60:])}\n【現在】{period}\n\n"
+        "小鎮上剛剛發生了一件新的小事。請想出來：它要具體、看得到，有一點奇怪但不嚇人，不是災難；而且會讓居民意見不同，非得做個選擇不可。"
+        "可以從前面的事長出來，也可以完全無關。\n"
+        "title：這件事的名字（10 字內）。例：明天到期的書。\n"
+        "premise：發生了什麼，一到兩句（60 字內）。例：圖書館收到一本歸還日期寫著明天的書，借閱人那一欄是空的。\n"
+        "question：居民要做的選擇，寫成問題（25 字內）。例：該等借書的人出現，還是先翻開來看？\n"
+        "place：發生的地方。first、second：最先遇到這件事的兩位居民。"
+    )
+    movers = [n for n in state["residents"] if n != "森林"]
+    answer = model.chat(NARRATOR, ask, 260, 1.0, obj(title="string", premise="string", question="string", place=list(canon["places"]), first=movers, second=movers), GENERAL_SLOT)
+    title, premise, question = field(answer, "title", 16).strip("。，《》"), field(answer, "premise", 90), field(answer, "question", 40)
+    known = state["used_seeds"] + [s[0] for s in canon["seeds"]]
+    if not (title and len(premise) > 12 and question) or title in known or zhtext.repeats(premise, [s[1] for s in canon["seeds"]], 0.5):
+        return None
+    return [title, premise, question, answer["place"], list(dict.fromkeys([answer["first"], answer["second"]]))]
+
+
+def new_thread(model, state, canon, db, rng, chapter, period):
+    """Half of the new events are the author's, half are the world's own."""
     def possible():
         return [s for s in canon["seeds"] if s[0] not in state["used_seeds"] and (len(s) < 6 or period in s[5].get("period", PERIODS))]
     unused = possible()
@@ -182,8 +205,14 @@ def new_thread(state, canon, rng, chapter, period):
         state["used_seeds"] = state["used_seeds"][len(state["used_seeds"]) // 2:]
         unused = possible()
     rested = {name: chapter - r["last_scene"] for name, r in state["residents"].items()}
-    title, premise, question, place, people, *when = pick(rng, [(s, 1 + sum(rested[p] for p in s[4]) / len(s[4])) for s in unused])
-    state["used_seeds"].append(title)
+    own = None
+    if rng.random() < 0.5:
+        try:
+            own = invent(model, state, canon, db, rng, period)
+        except ModelUnavailable as error:
+            print("  no new idea:", error, file=sys.stderr)
+    title, premise, question, place, people, *when = own or pick(rng, [(s, 1 + sum(rested[p] for p in s[4]) / len(s[4])) for s in unused])
+    state["used_seeds"] = (state["used_seeds"] + [title])[-200:]
     state["weather"] = when[0].get("weather", state["weather"]) if when else state["weather"]
     thread = {
         "id": state["next_thread"], "title": title, "state": premise, "question": question, "core": question, "people": list(people),
@@ -503,7 +532,9 @@ def advance(state, canon, db, model, now, budget=1500):
     chapter, day = db["chapters"][-1]["id"] + 1, db["day"] + 1
     rng = random.Random(f"undefined-{chapter}-{db['chapters'][-1]['title']}")
     state["weather"] = pick(rng, WEATHER_NEXT[state["weather"]])
-    thread, kind = choose_thread(state, canon, rng, chapter, period_of(now))
+    thread, kind = choose_thread(state, rng, chapter)
+    if kind == "new":
+        thread = new_thread(model, state, canon, db, rng, chapter, period_of(now))
     place = choose_place(state, canon, thread, rng)
     cast = choose_cast(state, canon, thread, place, rng, chapter)
     move_everyone(state, canon, cast, place, rng)

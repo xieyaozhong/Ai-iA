@@ -82,6 +82,8 @@ class World(unittest.TestCase):
         self.assertGreater(len(chapters), 25)
         self.assertLessEqual(max(n for t, n in chapters.items() if t), 14)
         self.assertGreater(chapters[None], 5)
+        planted = {s[0] for s in CANON["seeds"]} | {t["title"] for t in CANON["threads"]}
+        self.assertGreater(len([t for t in chapters if t and t not in planted]), 8)  # the world's own events
 
     def test_forest_stays_home(self):
         for c in self.new:
@@ -100,15 +102,18 @@ class World(unittest.TestCase):
         self.assertIsNone(engine.place_named(CANON, "想一想昨天的事"))
 
     def test_night_stories_happen_at_night(self):
+        import random
         when = {s[0]: s[5] for s in CANON["seeds"] if len(s) == 6}
-        first = {}
-        for c in self.new:
-            first.setdefault(c["thread"], c)
-        checked = [first[t] for t in when if t in first]
-        self.assertGreater(len(checked), 2)
-        for c in checked:
-            self.assertIn(c["period"], when[c["thread"]].get("period", engine.PERIODS))
-        self.assertEqual({first["停電的晚上"]["weather"]}, {"星星很清楚"})
+        met = set()
+        for n in range(400):
+            db, state = world()
+            state["weather"], period = "rain", engine.PERIODS[n % 4]
+            thread = engine.new_thread(FakeModel(n), state, CANON, db, random.Random(n), 55, period)
+            rule = when.get(thread["title"], {})
+            self.assertIn(period, rule.get("period", engine.PERIODS))
+            self.assertEqual(state["weather"], rule.get("weather", "rain"))
+            met.add(thread["title"])
+        self.assertTrue(set(when) <= met)
 
     def test_book_and_day_keep_step(self):
         self.assertEqual(self.db["day"], 1434)
