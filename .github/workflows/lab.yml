@@ -1,0 +1,15 @@
+name: Lab ticks
+on: {push: {branches: ['lab/**']}}
+permissions: {contents: read}
+concurrency: {group: 'lab-${{ github.ref }}', cancel-in-progress: true}
+jobs:
+  ticks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@v4
+      - run: lscpu | grep 'Model name'; free -m | head -2
+      - run: bash scripts/local_model.sh
+      - run: python3 lab/ticks.py 6
+      - if: always()
+        run: free -m | head -2; tail -5 ~/llm/server.log
