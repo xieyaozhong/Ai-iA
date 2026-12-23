@@ -13,10 +13,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {os: ubuntu-24.04-arm, asset: 'ubuntu-arm64', repo: google/gemma-4-E4B-it-qat-q4_0-gguf, pick: 'q4_0'}
-          - {os: ubuntu-24.04-arm, asset: 'ubuntu-arm64', repo: google/gemma-4-12B-it-qat-q4_0-gguf, pick: 'q4_0'}
-          - {os: ubuntu-24.04, asset: 'ubuntu-x64', repo: google/gemma-4-12B-it-qat-q4_0-gguf, pick: 'q4_0'}
-          - {os: ubuntu-24.04-arm, asset: 'ubuntu-arm64', repo: unsloth/Qwen3.5-9B-GGUF, pick: 'Q4_K_M'}
+          - {os: ubuntu-24.04-arm, asset: 'ubuntu-arm64', repo: unsloth/gemma-4-26B-A4B-it-GGUF, max: 12700000000, opts: ''}
+          - {os: ubuntu-24.04, asset: 'ubuntu-x64', repo: unsloth/gemma-4-26B-A4B-it-GGUF, max: 12700000000, opts: ''}
+          - {os: ubuntu-24.04-arm, asset: 'ubuntu-arm64', repo: unsloth/gemma-4-26B-A4B-it-qat-GGUF, max: 13600000000, opts: '--no-repack'}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     steps:
@@ -40,12 +39,12 @@ jobs:
           curl -sSfL "https://huggingface.co/api/models/${{ matrix.repo }}" | python3 -c "import json,sys;d=json.load(sys.stdin);print('sha',d['sha'],'gated',d.get('gated'))"
           curl -sSfL "https://huggingface.co/api/models/${{ matrix.repo }}/tree/main" > tree.json
           python3 -c "import json;[print(f['path'],f.get('size'),(f.get('lfs') or {}).get('oid')) for f in json.load(open('tree.json')) if f['path'].endswith('.gguf')]"
-          F=$(python3 -c "import json;print([f['path'] for f in json.load(open('tree.json')) if f['path'].lower().endswith('.gguf') and '${{ matrix.pick }}'.lower() in f['path'].lower() and 'mmproj' not in f['path'].lower() and 'mtp' not in f['path'].lower() and 'draft' not in f['path'].lower()][0])")
+          F=$(python3 -c "import json;c=[(f['size'],f['path']) for f in json.load(open('tree.json')) if f['path'].lower().endswith('.gguf') and not any(k in f['path'].lower() for k in ('mmproj','mtp','draft','imatrix')) and f['size']<=${{ matrix.max }}];print(max(c)[1])")
           echo "file $F"; time curl -sSfL -o model.gguf "https://huggingface.co/${{ matrix.repo }}/resolve/main/$F"; ls -la model.gguf
       - name: Serve
         run: |
           cd ~/llm; S=$(find bin -name llama-server -type f | head -1)
-          nohup "$S" -m model.gguf --host 127.0.0.1 --port 8080 -c 20480 -np 5 -t 4 --cache-ram 0 --jinja > server.log 2>&1 &
+          nohup "$S" -m model.gguf --host 127.0.0.1 --port 8080 -c 20480 -np 5 -t 4 --cache-ram 0 --jinja ${{ matrix.opts }} > server.log 2>&1 &
           for i in $(seq 1 120); do curl -sf http://127.0.0.1:8080/health >/dev/null && break; sleep 2; done
           curl -s http://127.0.0.1:8080/health; echo; free -m | head -2; tail -5 server.log
       - name: Trial
