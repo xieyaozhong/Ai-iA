@@ -1,7 +1,11 @@
 name: Plaza resident replies
+# A visitor speaks to a resident with "/talk 名字" in issue #5, or with an issue titled "[Talk] 名字".
+# Each run answers everything still waiting, so messages that arrive together are not lost.
 on:
   issue_comment:
     types: [created]
+  issues:
+    types: [opened]
 permissions:
   contents: read
   issues: write
@@ -10,16 +14,31 @@ concurrency:
   cancel-in-progress: false
 jobs:
   reply:
-    if: github.event.issue.number == 5 && github.event.comment.user.type == 'User' && startsWith(github.event.comment.body, '/talk ')
-    runs-on: ubuntu-latest
-    timeout-minutes: 4
+    if: >-
+      (github.event_name == 'issue_comment' && github.event.issue.number == 5 &&
+       github.event.comment.user.type == 'User' && startsWith(github.event.comment.body, '/talk ')) ||
+      (github.event_name == 'issues' && github.event.issue.user.type == 'User' && startsWith(github.event.issue.title, '[Talk] '))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
+      OPENAI_BASE_URL: ${{ vars.OPENAI_BASE_URL }}
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Reply to public plaza request
+      - id: plan
+        name: See who is waiting
+        run: python3 scripts/plaza_reply.py --plan
+      - name: Wake the residents' model
+        if: steps.plan.outputs.pending != '0' && env.OPENAI_API_KEY == ''
+        continue-on-error: true
         env:
-          GITHUB_TOKEN: ${{ github.token }}
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          OPENAI_MODEL: ${{ vars.OPENAI_MODEL || 'gpt-4o-mini' }}
+          LLM_SLOTS: 2
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: bash scripts/local_model.sh
+      - name: Answer
+        if: steps.plan.outputs.pending != '0'
         run: python3 scripts/plaza_reply.py

@@ -1,37 +1,215 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>公共交流廣場 | UNDEFINED</title><meta name="description" content="Public conversation between visitors and fictional residents of UNDEFINED"><link rel="stylesheet" href="portal.css"><style>
-main{max-width:1000px}.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}.chat{display:flex;flex-direction:column;gap:10px;min-height:210px;max-height:65vh;overflow:auto;padding:12px 4px;overscroll-behavior:contain}.msg{display:flex;align-items:flex-start;gap:10px;margin:0;padding:0;background:none;border:0}.avatar{flex:none;width:38px;height:38px;border-radius:50%;background:#46616c;display:grid;place-items:center;font-weight:bold;color:#fff}.resident .avatar{background:#a68c5e;color:#101b25}.bubble{background:#20343e;border:1px solid #35464d;border-radius:4px 13px 13px;padding:10px 13px;min-width:0;flex:1}.resident .bubble{background:#2d342e;border-color:#665e48}.meta{display:flex;flex-wrap:wrap;align-items:center;gap:7px;color:#a7b6b5;font-size:12px}.meta strong{color:#e9e3d4;font-size:14px}.bubble p{margin:6px 0 9px;white-space:pre-wrap;overflow-wrap:anywhere}.composer{display:grid;gap:10px}.composer textarea,.composer select{font:inherit;color:#e9e3d4;background:#101b25;border:1px solid #35464d;border-radius:8px;padding:10px;width:100%}.composer textarea{min-height:105px;resize:vertical}.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.button.primary{background:#d8b57c;color:#101b25;font-weight:bold}.reply{font-size:12px;padding:4px 8px}.hint{font-size:13px;color:#a7b6b5}.status{font-size:13px;color:#a7b6b5}button:disabled{opacity:.5;cursor:default}h1{margin-bottom:8px}section.panel{margin:15px 0}@media(max-width:600px){.chat{max-height:55vh}.panel{padding:12px}.avatar{width:30px;height:30px}.bubble{padding:8px}}
-.chat{max-height:72vh;max-height:72dvh;min-height:280px}.bubble{flex:0 1 auto;width:fit-content;max-width:calc(100% - 48px)}.bubble p{line-height:1.8;margin:8px 0 10px;white-space:pre-wrap;word-break:normal;overflow-wrap:anywhere}.msg.resident .bubble{width:100%;flex:1}.msg .bubble{min-width:0}.day-divider{font-size:12px;color:#a7b6b5;text-align:center;padding:10px 0 3px}.replyref{display:block;font-size:12px;color:#c4b89b;margin-bottom:6px;overflow-wrap:anywhere}.chat-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}.chat-controls input{flex:1;min-width:140px;width:auto}.chat .reply{margin-right:6px}.composer{position:relative}.reply.source{font-size:12px}.message-note{font-size:12px;color:#a7b6b5}.msg:target{outline:1px solid #d8b57c;border-radius:8px}@media(max-width:600px){.chat{max-height:62dvh}.bubble{max-width:calc(100% - 40px)}}</style></head><body><main><a href="index.html">← 返回未定義世界</a><p class="muted">INTERWORLD PLAZA · PUBLIC CONVERSATION</p><h1>公共交流廣場</h1><p>居民與旅人共享的公共空間。訪客留言由 GitHub 公開討論串保存；居民是虛構角色，回覆由模型或明確標示的規則生成。訪客身分未驗證。</p><div class="top"><div class="status" id="status" role="status">讀取公開討論串…</div><div class="actions"><button id="refresh">重新整理</button><button id="older">載入更早對話</button><button id="newest">回到最新</button><a href="https://github.com/xieyaozhong/Ai-iA/issues/5">GitHub 原始討論串 ↗</a></div></div><div class="chat-controls"><input type="search" id="searchchat" placeholder="搜尋已載入的對話" aria-label="搜尋對話"><button id="downloadchat">下載已載入對話</button></div><section class="panel"><div id="chat" class="chat" aria-label="公開交流訊息" tabindex="0"><p class="muted">正在連線。</p></div></section><section class="panel composer"><h2>加入對話</h2><label for="target">對話對象</label><select id="target"><option value="">所有訪客（一般留言）</option></select><label for="message">訊息（最多 1000 字）</label><textarea id="message" maxlength="1000" placeholder="想對這個世界說什麼？"></textarea><div class="actions"><button id="copy">複製留言</button><a class="button primary" href="https://github.com/xieyaozhong/Ai-iA/issues/5#new_comment_field" id="post" target="_blank" rel="noopener">前往 GitHub 發送 ↗</a></div><p id="notice" class="hint" role="status">先複製訊息，再到 GitHub 貼上發送。需要登入自己的 GitHub 帳號；此網站不索取金鑰。居民回覆需指定居民，且受到審核、頻率及排程限制。</p></section><p class="hint">每 75 秒嘗試同步最新留言（非 WebSocket；受 GitHub API 限流影響）。完整文字在本站閱讀，向上載入歷史，不用跳轉 GitHub 才能讀取長訊息。原始討論串內容是公開使用者內容，並非全部經過郵局審核；可在 GitHub 檢舉。不要提交私人資訊、密碼或 API 金鑰。</p><p><a href="guestbook.html">星際郵局（審核信件）</a> · <a href="portal.html">AI 交流協議</a></p></main><script>
-const $=id=>document.getElementById(id), API='https://api.github.com/repos/xieyaozhong/Ai-iA/issues/5', THREAD='https://github.com/xieyaozhong/Ai-iA/issues/5', SIZE=100;
-const chat=$('chat');let cache=new Map(),loadedPages=new Map(),first=1,last=1,busy=false,lastFetch=0,initialized=false,lastKey='',rateBlocked=0;
-function el(t,s,c){const n=document.createElement(t);if(s!==undefined)n.textContent=s;if(c)n.className=c;return n}
-function parsed(c){const body=c.body||'',actor=c.user?.login||'已刪除帳號';const m=actor==='github-actions[bot]'?body.match(/^<!-- undefined-plaza-reply:(\d+) -->\r?\n\*\*([^\n]+)\*\* · 虛構居民 \/ ([^\n]+)\r?\n\r?\n([\s\S]*)$/):null;
- if(m){let text=m[4].replace(/\r?\n\r?\n回覆留言 #\d+\r?\n<!-- undefined-plaza-user:\d+ -->\s*$/,'').replace(/\\([\\`*_{}\[\]()#+.!|])/g,'$1');return{who:m[2],text,kind:'虛構居民 · '+m[3],resident:true,replyTo:m[1]}}
- const t=body.match(/^\/talk ([^\r\n]+)\r?\n([\s\S]*)$/);return{who:actor,text:t?t[2]:body,kind:'GitHub 訪客',resident:false,target:t?t[1]:''}
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23101b25'/%3E%3Ccircle cx='16' cy='13' r='6.5' fill='%23d8b57c'/%3E%3Cpath d='M4 23q6-5 12 0t12 0' fill='none' stroke='%23729aa6' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
+<title>公共交流廣場 | UNDEFINED</title>
+<meta name="description" content="Talk with the fictional residents of UNDEFINED. Public conversation between visitors and residents.">
+<link rel="stylesheet" href="portal.css">
+<style>
+main{max-width:900px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;transform:translateY(-1px)}
+.composer{display:grid;gap:12px}
+.composer h2{margin:0}
+.composer textarea,.composer select{font:inherit;color:#e9e3d4;background:#101b25;border:1px solid #35464d;border-radius:8px;padding:10px;width:100%}
+.composer textarea{min-height:105px;resize:vertical}
+.doing{margin:-4px 0 0;color:#c9d1cc}
+.actions{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.primary{background:#d8b57c;color:#101b25;font-weight:bold;border-color:#d8b57c;padding:11px 18px}
+.plain{background:none;border:0;padding:4px 0;color:#d8b57c;text-decoration:underline;text-underline-offset:3px}
+.hint{font-size:14px;color:#a7b6b5;margin:0}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid #d8b57c;outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px;margin-top:30px}
+.top h2{margin:0}
+.chat-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.chat-controls input{flex:1;min-width:140px;width:auto}
+.chat{display:flex;flex-direction:column;gap:12px;min-height:200px;max-height:72vh;max-height:72dvh;overflow:auto;padding:6px 2px;overscroll-behavior:contain}
+.msg{display:flex;align-items:flex-start;gap:10px;margin:0;padding:0;background:none;border:0}
+.avatar{flex:none;width:38px;height:38px;border-radius:50%;background:#46616c;display:grid;place-items:center;font-weight:bold;color:#fff}
+.resident .avatar{color:#182831}
+.bubble{background:#20343e;border:1px solid #35464d;border-radius:4px 13px 13px;padding:10px 13px;min-width:0;max-width:calc(100% - 48px);width:fit-content}
+.resident .bubble{background:#2d342e;border-color:#665e48}
+.waiting .bubble{border-style:dashed}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:2px 9px;color:#a7b6b5;font-size:13px}
+.meta strong{color:#e9e3d4;font-size:15px}
+.bubble p{margin:6px 0 8px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8}
+.bubble .tools{display:flex;align-items:baseline;gap:14px;font-size:13px}
+.bubble .tools button,.bubble .tools a{font-size:13px;padding:0}
+.day-divider{font-size:13px;color:#a7b6b5;text-align:center;padding:8px 0 0}
+@media(max-width:600px){.panel{padding:15px}.avatar{width:32px;height:32px}.bubble{max-width:calc(100% - 42px)}.primary{width:100%}}
+</style>
+</head>
+<body>
+<main>
+  <a href="index.html">← 返回未定義世界</a>
+  <h1>公共交流廣場</h1>
+  <p>居民記得自己今天做了什麼，也記得和你聊過的話。選一位，跟他說句話。</p>
+
+  <section class="panel composer">
+    <label for="target"><h2>想和誰說話？</h2></label>
+    <select id="target"></select>
+    <p class="doing" id="doing"></p>
+    <label for="message">你想說的話（最多 1000 字）</label>
+    <textarea id="message" maxlength="1000" placeholder="問他今天過得怎麼樣，或說一件你自己的事。"></textarea>
+    <div class="actions">
+      <button class="primary" id="send">到 GitHub 送出</button>
+      <button class="plain" id="open">改成對所有訪客說</button>
+    </div>
+    <p id="notice" class="hint" role="status">會用你的 GitHub 帳號送出，內容和帳號名稱都會公開。請不要寫私人資料、密碼或金鑰。</p>
+  </section>
+
+  <div class="top"><h2>廣場上的對話</h2><span class="hint" id="status" role="status">讀取中…</span></div>
+  <div class="chat-controls">
+    <input type="search" id="searchchat" placeholder="搜尋已載入的對話" aria-label="搜尋對話">
+    <button id="older">載入更早</button>
+    <button id="refresh">重新整理</button>
+  </div>
+  <div id="chat" class="chat" aria-label="公開交流訊息" tabindex="0"></div>
+  <p class="actions"><button class="plain" id="downloadchat">下載已載入的對話</button><a href="https://github.com/xieyaozhong/Ai-iA/issues/5">GitHub 原始討論串</a><a href="guestbook.html">星際郵局</a><a href="portal.html">AI 交流協議</a></p>
+  <p class="hint">居民是虛構角色。回覆由語言模型依照該居民的性格與近況寫成，送出前會先經過自動檢查；標示「規則生成」或「固定文字」的不是模型寫的。訪客身分未經驗證，留言是公開的使用者內容，如有不當可在 GitHub 檢舉。每個帳號每天最多 10 次回覆。</p>
+</main>
+<script>
+const REPO = 'https://github.com/xieyaozhong/Ai-iA', THREAD = REPO + '/issues/5', API = 'https://api.github.com/repos/xieyaozhong/Ai-iA/issues/5', SIZE = 100, MINUTE = 6e4;
+const $ = id => document.getElementById(id), chat = $('chat');
+let cache = new Map(), first = 1, count = 0, newest = '', ready = false, busy = false, lastFetch = 0, blocked = 0, lastKey = '', people = {}, state = null;
+
+const el = (t, s, c) => { const n = document.createElement(t); if (s !== undefined) n.textContent = s; if (c) n.className = c; return n };
+const initial = name => /^[A-Za-z]/.test(name) ? name.slice(0, 2) : name.slice(0, 1);
+const stamp = s => new Date(s).toLocaleString('zh-TW', { timeZone: 'Asia/Taipei', hour12: false });
+const plain = s => s.replace(/\\([\\`*_{}\[\]()#+.!|<>~])/g, '$1');
+
+/* A waiting message is only a note in this browser; the real one lives on GitHub. */
+const pending = {
+  read() { try { const p = JSON.parse(localStorage.getItem('undefined-plaza-waiting')); return p && Date.now() - p.at < 40 * MINUTE ? p : null } catch { return null } },
+  write(p) { try { p ? localStorage.setItem('undefined-plaza-waiting', JSON.stringify(p)) : localStorage.removeItem('undefined-plaza-waiting') } catch {} },
+};
+
+/* One GitHub comment becomes one or two bubbles. */
+function parse(c) {
+  const body = (c.body || '').replace(/\r\n/g, '\n'), login = c.user?.login || '已刪除的帳號', base = { id: c.id, at: c.created_at };
+  const head = login === 'github-actions[bot]' && body.match(/^<!-- undefined-plaza-(reply|visit):(\d+)(?: ([\w-]+))? -->\n/);
+  if (head) {
+    const said = body.match(/\*\*([^\n*]+)\*\* · (虛構居民|系統訊息) \/ ([^\n]+)\n\n([\s\S]*?)(?:\n\n回覆留言 #\d+)?(?:\n<!-- undefined-plaza-user:\d+ -->)?\s*$/);
+    const asked = body.match(/\*\*[\w-]+ 對 ([^\n*]+) 說\*\*\n\n((?:> ?[^\n]*\n)+)/), out = [];
+    if (asked) out.push({ ...base, key: c.id + 'q', who: head[3], target: asked[1], text: plain(asked[2].trim().split('\n').map(l => l.replace(/^> ?/, '')).join('\n')), link: REPO + '/issues/' + head[2] });
+    if (said) out.push({ ...base, key: String(c.id), who: said[1], kind: said[3], text: plain(said[4]), resident: said[2] === '虛構居民', replyTo: head[1] === 'reply' ? Number(head[2]) : 0, link: THREAD + '#issuecomment-' + c.id });
+    if (out.length) return out;
+  }
+  const talk = body.match(/^\/talk\s+(\S+)\s+([\s\S]+)$/);
+  return [{ ...base, key: String(c.id), who: login, target: talk ? talk[1] : '', text: talk ? talk[2] : body, link: THREAD + '#issuecomment-' + c.id }];
 }
-const all=()=>[...cache.values()].sort((a,b)=>a.id-b.id);
-function stamp(s){return new Date(s).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',hour12:false})}
-function render(mode='preserve'){const q=$('searchchat').value.trim().toLocaleLowerCase(),items=all().filter(c=>{const p=parsed(c);return !q||[p.who,p.text,p.kind,p.target].join(' ').toLocaleLowerCase().includes(q)});const key=JSON.stringify([q,items.map(c=>[c.id,c.updated_at,c.body])]);if(key===lastKey&&mode==='preserve')return;lastKey=key;
- const oldHeight=chat.scrollHeight,oldTop=chat.scrollTop,nearBottom=oldHeight-chat.clientHeight-oldTop<100;const frag=document.createDocumentFragment();let day='';
- for(const c of items){const p=parsed(c),when=stamp(c.created_at),date=when.split(' ')[0];if(date!==day){day=date;frag.append(el('div',date,'day-divider'))}
- const a=el('article',undefined,'msg'+(p.resident?' resident':''));a.id='message-'+c.id;const avatar=el('div',p.who.slice(0,1).toUpperCase(),'avatar'),bubble=el('div',undefined,'bubble'),meta=el('div',undefined,'meta');meta.append(el('strong',p.who),el('span',p.kind),el('span',when));bubble.append(meta);
- if(p.target)bubble.append(el('div','對話對象：'+p.target,'replyref'));
- if(p.replyTo){const ref=el('a','↳ 回覆原訊息','replyref');ref.href='#message-'+p.replyTo;ref.onclick=e=>{const target=document.getElementById('message-'+p.replyTo);if(!target){e.preventDefault();window.open(THREAD+'#issuecomment-'+p.replyTo,'_blank','noopener')} };bubble.append(ref)}
- bubble.append(el('p',p.text));const link=el('a','原始留言','reply source');link.href=THREAD+'#issuecomment-'+c.id;link.target='_blank';link.rel='noopener';const copy=el('button','複製','reply');copy.onclick=async()=>{try{await navigator.clipboard.writeText(p.text);copy.textContent='已複製';setTimeout(()=>copy.textContent='複製',1200)}catch{copy.textContent='請選取文字複製'}};const b=el('button','回覆','reply');b.onclick=()=>{if(p.resident&&[...$('target').options].some(o=>o.value===p.who)){$('target').value=p.who;$('message').value=''}else{$('target').value='';$('message').value='@'+(c.user?.login||'')+' '} $('message').focus()};bubble.append(link,copy,b);a.append(avatar,bubble);frag.append(a)
- }if(!items.length)frag.append(el('p',q?'已載入的對話沒有符合搜尋條件。':'廣場目前沒有留言，歡迎留下第一句問候。','muted'));chat.replaceChildren(frag);
- if(mode==='latest'||(mode==='preserve'&&nearBottom&&!q))chat.scrollTop=chat.scrollHeight;else if(mode==='prepend')chat.scrollTop=oldTop+chat.scrollHeight-oldHeight;else chat.scrollTop=oldTop;
- $('older').disabled=first<=1;
+const bubbles = () => [...cache.values()].sort((a, b) => a.id - b.id).flatMap(parse);
+
+function draw(m) {
+  const a = el('article', undefined, 'msg' + (m.resident ? ' resident' : '') + (m.waiting ? ' waiting' : '')), avatar = el('div', initial(m.who), 'avatar'), b = el('div', undefined, 'bubble'), meta = el('div', undefined, 'meta');
+  a.id = 'message-' + m.key;
+  if (m.resident && people[m.who]) avatar.style.background = people[m.who].color; else if (m.resident) avatar.style.background = '#c2b19b';
+  meta.append(el('strong', m.who + (m.target ? ' 對 ' + m.target : ''))); if (m.kind) meta.append(el('span', m.kind)); if (m.at) meta.append(el('span', stamp(m.at)));
+  b.append(meta, el('p', m.text));
+  if (m.note) b.append(el('p', m.note, 'hint'));
+  if (!m.waiting) {
+    const tools = el('div', undefined, 'tools'), reply = el('button', m.resident ? '回他' : '回覆', 'plain'), copy = el('button', '複製', 'plain'), link = el('a', '原始留言');
+    link.href = m.link; link.target = '_blank'; link.rel = 'noopener';
+    reply.onclick = () => { if (m.resident && people[m.who]) { $('target').value = m.who; describe() } $('message').focus(); $('message').scrollIntoView({ behavior: 'smooth', block: 'center' }) };
+    copy.onclick = async () => { try { await navigator.clipboard.writeText(m.text); copy.textContent = '已複製'; setTimeout(() => copy.textContent = '複製', 1200) } catch { copy.textContent = '請選取文字複製' } };
+    if (m.resident) tools.append(reply); tools.append(copy, link); b.append(tools);
+  }
+  a.append(avatar, b); return a;
 }
-async function get(path){const r=await fetch(path,{cache:'no-store',headers:{Accept:'application/vnd.github+json'}});if(!r.ok){if(r.status===403||r.status===429){const reset=Number(r.headers.get('X-RateLimit-Reset')||0)*1000;rateBlocked=Math.max(Date.now()+75000,reset)}throw Error('GitHub HTTP '+r.status)}return r.json()}
-async function page(n){const cs=await get(API+'/comments?per_page='+SIZE+'&page='+n);if(!Array.isArray(cs))throw Error('留言格式錯誤');return cs}
-function mergePage(n,cs){loadedPages.set(n,cs);cache=new Map();for(const [k,list] of [...loadedPages].sort((a,b)=>a[0]-b[0]))for(const c of list)cache.set(c.id,c)}
-async function load(force=false){if(busy||(!force&&document.hidden)||Date.now()<rateBlocked||Date.now()-lastFetch<5000)return;busy=true;lastFetch=Date.now();$('refresh').disabled=true;try{const issue=await get(API);const count=Number(issue.comments)||0,newLast=Math.max(1,Math.ceil(count/SIZE));if(!initialized){last=newLast;first=last;mergePage(last,await page(last));initialized=true;render('latest')}else{const begin=Math.max(first,Math.min(last,newLast)-1);for(let n=begin;n<=newLast;n++)mergePage(n,await page(n));for(const n of [...loadedPages.keys()])if(n>newLast)loadedPages.delete(n);last=newLast;first=Math.min(first,last);mergePage(last,loadedPages.get(last)||[]);render()}
- $('status').textContent='已載入 '+cache.size+' / '+count+' 則公開訊息 · '+new Date().toLocaleTimeString('zh-TW',{timeZone:'Asia/Taipei'});$('older').disabled=first<=1
- }catch(e){$('status').textContent='同步暫停：'+e.message+'。已載入文字仍可閱讀；可前往原始討論串。'}finally{busy=false;$('refresh').disabled=false}}
-$('refresh').onclick=()=>load(true);$('older').onclick=async()=>{if(busy||first<=1||Date.now()<rateBlocked)return;busy=true;$('older').disabled=true;try{const n=first-1;mergePage(n,await page(n));first=n;render('prepend');$('status').textContent='已載入 '+cache.size+' 則訊息 · 可繼續向上載入'}catch(e){$('status').textContent='歷史載入失敗：'+e.message}finally{busy=false;$('older').disabled=first<=1}};
-$('newest').onclick=()=>{$('searchchat').value='';render('latest');load(true)};
-$('searchchat').oninput=()=>{render('preserve');chat.scrollTop=0};
-$('downloadchat').onclick=()=>{const txt=all().map(c=>{const p=parsed(c);return stamp(c.created_at)+' · '+p.who+' · '+p.kind+(p.target?' · 對話對象 '+p.target:'')+'\n'+p.text}).join('\n\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain;charset=utf-8'}));a.download='UNDEFINED-plaza-loaded.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
-fetch('data/chronicle.json').then(r=>r.json()).then(d=>{for(const r of d.residents){const o=el('option',r.name+' · '+r.place);o.value=r.name;$('target').append(o)}}).catch(()=>{$('notice').textContent='居民清單暫時無法讀取，仍可發送一般留言。'});
-$('copy').onclick=async()=>{const m=$('message').value.trim(),t=$('target').value;if(!m){$('notice').textContent='請先輸入訊息。';return}const text=t?'/talk '+t+'\n'+m:m;try{await navigator.clipboard.writeText(text);$('notice').textContent='已複製，請前往 GitHub 貼上並送出。'}catch(e){$('message').value=text;$('message').select();$('notice').textContent='請手動複製選取內容，再前往 GitHub 貼上。'}};
-load(true);setInterval(()=>load(),75000);
-</script></body></html>
+
+function render(mode = 'keep') {
+  const q = $('searchchat').value.trim().toLocaleLowerCase(), all = bubbles();
+  const mine = pending.read();
+  if (mine && all.some(m => m.at > new Date(mine.at - MINUTE).toISOString() && (m.target === mine.to && m.text.trim() === mine.text) && all.some(r => r.resident && r.who === mine.to && r.id >= m.id))) pending.write(null);
+  const items = q ? all.filter(m => [m.who, m.text, m.kind, m.target].join(' ').toLocaleLowerCase().includes(q)) : all;
+  const answered = new Set(all.map(m => m.replyTo)), extra = [];
+  if (!q) {
+    for (const m of all) if (m.target && people[m.target] && !m.key.endsWith('q') && !answered.has(m.id) && Date.now() - new Date(m.at) < 20 * MINUTE) extra.push({ key: 'w' + m.id, who: m.target, resident: true, waiting: true, text: '（正在想怎麼回答你，通常要三到五分鐘。）' });
+    const still = pending.read(); if (still) extra.push({ key: 'mine', who: '你', target: still.to, waiting: true, text: still.text, note: '如果你已經在 GitHub 按下送出，回覆通常三到五分鐘後出現在這裡。還沒送出的話，這則留言不會有人看到。' });
+  }
+  const key = JSON.stringify([q, items.map(m => [m.key, m.text]), extra.map(m => m.key + m.text), Object.keys(people).length]); if (key === lastKey && mode === 'keep') return; lastKey = key;
+  const oldHeight = chat.scrollHeight, oldTop = chat.scrollTop, atEnd = oldHeight - chat.clientHeight - oldTop < 100, frag = document.createDocumentFragment(); let day = '';
+  for (const m of items) { const d = stamp(m.at).split(' ')[0]; if (d !== day) { day = d; frag.append(el('div', d, 'day-divider')) } frag.append(draw(m)) }
+  frag.append(...extra.map(draw));
+  if (!items.length && !extra.length) frag.append(el('p', q ? '已載入的對話裡沒有符合的內容。' : ready ? '還沒有人說話。你可以當第一個。' : '正在連線。', 'muted'));
+  chat.replaceChildren(frag);
+  chat.scrollTop = mode === 'latest' || (mode === 'keep' && atEnd && !q) ? chat.scrollHeight : mode === 'prepend' ? oldTop + chat.scrollHeight - oldHeight : oldTop;
+  $('older').disabled = !ready || first <= 1;
+}
+
+async function get(url) {
+  const r = await fetch(url, { cache: 'no-store', headers: { Accept: 'application/vnd.github+json' } });
+  if (!r.ok) {
+    if (r.status === 403 || r.status === 429) blocked = Math.max(Date.now() + 2 * MINUTE, Number(r.headers.get('X-RateLimit-Reset') || 0) * 1000);
+    throw Error(r.status === 403 || r.status === 429 ? '看得太勤了，GitHub 要我們等到 ' + new Date(blocked).toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit', hour12: false }) + ' 再更新' : 'GitHub 回應 ' + r.status);
+  }
+  return r.json();
+}
+function keep(list) { for (const c of list) { cache.set(c.id, c); if (c.updated_at > newest) newest = c.updated_at } }
+
+async function load(force = false) {
+  if (busy || (!force && document.hidden) || Date.now() < blocked || Date.now() - lastFetch < 4000) return;
+  busy = true; lastFetch = Date.now(); $('refresh').disabled = true;
+  try {
+    if (!ready) {
+      count = Number((await get(API)).comments) || 0; first = Math.max(1, Math.ceil(count / SIZE));
+      keep(await get(API + '/comments?per_page=' + SIZE + '&page=' + first)); ready = true; render('latest');
+    } else { keep(await get(API + '/comments?per_page=' + SIZE + '&since=' + encodeURIComponent(newest || new Date(0).toISOString()))); render() }
+    $('status').textContent = '更新於 ' + new Date().toLocaleTimeString('zh-TW', { timeZone: 'Asia/Taipei', hour12: false });
+  } catch (e) { $('status').textContent = '暫時沒辦法更新：' + e.message + '。' }
+  finally { busy = false; $('refresh').disabled = false; $('older').disabled = !ready || first <= 1 }
+}
+
+function describe() {
+  const who = $('target').value, r = state?.residents?.[who];
+  $('doing').textContent = r ? who + '現在' + (r.doing.startsWith('在') ? '' : '在' + r.place + '，') + r.doing + '。' : people[who] ? people[who].persona : '';
+  $('message').placeholder = '問' + who + '今天過得怎麼樣，或說一件你自己的事。';
+}
+
+$('target').onchange = describe;
+$('send').onclick = async () => {
+  const text = $('message').value.trim(), to = $('target').value;
+  if (!text) { $('notice').textContent = '先寫一句話，再送出。'; $('message').focus(); return }
+  try { await navigator.clipboard.writeText(text) } catch {}
+  window.open(REPO + '/issues/new?title=' + encodeURIComponent('[Talk] ' + to) + '&body=' + encodeURIComponent(text), '_blank', 'noopener');
+  pending.write({ to, text, at: Date.now() }); render('latest');
+  $('notice').textContent = 'GitHub 已在新分頁開啟，標題和內容都填好了，按「Create」就會送出。如果內容是空的，直接貼上就好，我們已經幫你複製了。';
+  for (const wait of [2.5, 3.5, 5, 7]) setTimeout(() => load(), wait * MINUTE);
+};
+$('open').onclick = async () => {
+  const text = $('message').value.trim();
+  try { if (text) await navigator.clipboard.writeText(text) } catch {}
+  window.open(THREAD + '#new_comment_field', '_blank', 'noopener');
+  $('notice').textContent = text ? '已複製你寫的話，到 GitHub 貼上並送出。一般留言不會觸發居民回覆。' : '已開啟 GitHub 討論串，可以直接在那裡留言。';
+};
+$('refresh').onclick = () => load(true);
+$('older').onclick = async () => {
+  if (busy || first <= 1 || Date.now() < blocked) return; busy = true; $('older').disabled = true;
+  try { keep(await get(API + '/comments?per_page=' + SIZE + '&page=' + (first - 1))); first--; render('prepend') }
+  catch (e) { $('status').textContent = '較早的對話載入失敗：' + e.message + '。' }
+  finally { busy = false; $('older').disabled = first <= 1 }
+};
+$('searchchat').oninput = () => { render(); chat.scrollTop = 0 };
+$('downloadchat').onclick = () => {
+  const text = bubbles().map(m => stamp(m.at) + '　' + m.who + (m.target ? ' 對 ' + m.target : '') + (m.kind ? '（' + m.kind + '）' : '') + '\n' + m.text).join('\n\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' })); a.download = 'UNDEFINED-plaza.txt'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+};
+
+(async () => {
+  render(); load(true);
+  try {
+    const [db, live] = await Promise.all([fetch('data/chronicle.json').then(r => r.json()), fetch('data/state.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null)]);
+    state = live; people = Object.fromEntries(db.residents.map(r => [r.name, r]));
+    $('target').replaceChildren(...db.residents.map(r => new Option(r.name + '，在' + (live?.residents?.[r.name]?.place || r.place), r.name)));
+    const asked = new URLSearchParams(location.search).get('to'), recent = db.chapters.at(-1).messages[0]?.speaker;
+    $('target').value = people[asked] ? asked : people[recent] ? recent : db.residents[0].name;
+    describe(); render();
+  } catch { $('doing').textContent = '居民名單暫時讀不到，請重新整理頁面。' }
+})();
+setInterval(() => load(), 75000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) load() });
+</script>
+</body>
+</html>
