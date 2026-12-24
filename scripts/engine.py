@@ -267,9 +267,11 @@ def choose_cast(state, canon, thread, place, rng, chapter):
     return cast[:GENERAL_SLOT]
 
 
-def place_named(canon, text):
-    """The place a sentence mentions, if any: '去沙灘走走' is out by the coast road."""
+def place_named(canon, text, here=None):
+    """The place a sentence mentions first, if any: '去沙灘走走' is out by the coast road."""
     found = [(text.index(word), -len(word), place) for word, place in canon["nearby"].items() if word in text]
+    if "庭院" in text:  # there are two; someone already in one of them stays there
+        found.append((text.index("庭院"), -2, here if here in ("黎明庭院", "貓咪庭院") else "黎明庭院"))
     return min(found)[2] if found else None
 
 
@@ -277,7 +279,7 @@ def keep_map_true(state, canon):
     """If someone is described as being somewhere else, that is where the map shows them."""
     for name, person in state["residents"].items():
         if name != "森林":
-            person["place"] = place_named(canon, person["doing"]) or person["place"]
+            person["place"] = place_named(canon, person["doing"], person["place"]) or person["place"]
 
 
 def move_everyone(state, canon, cast, place, rng):
@@ -523,7 +525,7 @@ def daily_life(model, state, canon, cast, where):
         person["doing"] = FALLBACK_DOING[person["place"]]
     ask = (
         f"【時間】{where.split('，')[0]}，{where.split('，')[1]}\n【今天在別處的居民】\n" + "\n".join(rows) +
-        "\n\n替每個人寫一句他此刻正在做的事，要發生在他現在所在的地方，並符合他打算做的事；不要寫主詞，不要和上次一樣（每句 20 字內）。"
+        "\n\n替每個人寫一句他此刻正在做的事，要發生在他現在所在的地方，並符合他打算做的事；不要寫主詞，也不要寫出地點，不要和上次一樣（每句 20 字內）。"
         "例：替空椅子補上一道影子。例：把鉛筆借給每一個路過的人。森林只用兩三個短詞。"
     )
     answer = model.chat(NARRATOR, ask, 60 + 45 * len(away), 0.9, obj(**{n: "string" for n in away}), GENERAL_SLOT)

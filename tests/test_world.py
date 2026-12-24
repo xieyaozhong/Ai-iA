@@ -104,12 +104,14 @@ class World(unittest.TestCase):
 
     def test_map_matches_what_people_are_doing(self):
         for name, person in self.state["residents"].items():
-            named = engine.place_named(CANON, person["doing"])
+            named = engine.place_named(CANON, person["doing"], person["place"])
             if named and name != "森林":
                 self.assertEqual(person["place"], named, name)
         self.assertEqual(engine.place_named(CANON, "走在沙灘上，聽浪聲"), "沿海自行車道")
         self.assertEqual(engine.place_named(CANON, "把書帶回圖書館，再去海邊"), "中央圖書館")
         self.assertIsNone(engine.place_named(CANON, "想一想昨天的事"))
+        self.assertEqual(engine.place_named(CANON, "在庭院確認明天的森林行程", "跨世界車站"), "黎明庭院")
+        self.assertEqual(engine.place_named(CANON, "在庭院裡寫故事", "貓咪庭院"), "貓咪庭院")
 
     def test_night_stories_happen_at_night(self):
         import random

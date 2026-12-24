@@ -394,7 +394,7 @@ function renderWorld() {
     const box = el('div', undefined, 'more'), left = el('div'), right = el('div');
     left.append(el('p', r.persona));
     if (w) {
-      left.append(el('h4', '現在'), el('div', '在' + w.place + '，' + w.doing + '。'), el('h4', '接下來打算'), el('div', w.goal), el('h4', '心情'), el('div', w.mood));
+      left.append(el('h4', '現在'), el('div', (w.doing.startsWith('在') ? '' : '在' + w.place + '，') + w.doing + '。'), el('h4', '接下來打算'), el('div', w.goal), el('h4', '心情'), el('div', w.mood));
       const near = Object.entries(w.bonds).sort((a, b) => b[1].score - a[1].score).slice(0, 5), ul = el('ul');
       if (near.length) { ul.append(...near.map(([who, b]) => el('li', who + '：' + b.note))); left.append(el('h4', '和其他人'), ul) }
       const memories = el('ul'); memories.append(...[...w.memories].reverse().map(m => el('li', (m.day ? '第 ' + m.day + ' 日，' : '很久以前，') + m.text)));

@@ -164,7 +164,7 @@ async function load(force = false) {
 
 function describe() {
   const who = $('target').value, r = state?.residents?.[who];
-  $('doing').textContent = r ? who + '現在在' + r.place + '，' + r.doing + '。' : people[who] ? people[who].persona : '';
+  $('doing').textContent = r ? who + '現在' + (r.doing.startsWith('在') ? '' : '在' + r.place + '，') + r.doing + '。' : people[who] ? people[who].persona : '';
   $('message').placeholder = '問' + who + '今天過得怎麼樣，或說一件你自己的事。';
 }
 
