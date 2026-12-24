@@ -136,7 +136,7 @@ def compose(model, state, canon, db, request, past):
         f"【此刻】{now.get('period', '今天')}，{now.get('words', '天氣很好')}。你剛才在{person['place']}：{person['doing']}。\n"
         f"【小鎮最近的事】{lately['title']}：{lately['summary']}\n" + (f"【你掛心的事】{matters}\n" if matters else "") +
         ("【你們之前聊過】\n" + "\n".join(past) + "\n" if past else "") + f"【旅人說】\n「{request['text']}」\n\n只寫{name}回答的話。" +
-        {"zh": "", "ja": "旅人說的是日文，請完全用自然的日文回答，不要用中文。", "other": "The traveller did not write in Chinese. Answer entirely in the traveller's own language (English if they wrote English), not in Chinese."}[spoken]
+        {"zh": "", "ja": "旅人說的是日文，請完全用自然的日文回答，不要用中文。", "other": "The traveller did not write in Chinese. Answer in exactly the language of the traveller's message: English for English, Spanish for Spanish, French for French, and so on. Do not use Chinese."}[spoken]
     )
     for attempt in range(3):
         reply = zhtext.speech(model.chat(system, user, 240, 0.85, slot=0), name, limit=320)
