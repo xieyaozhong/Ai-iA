@@ -28,6 +28,16 @@ def run(ticks, bad=0.0, seed=1):
     return db, state
 
 
+class Beginning(unittest.TestCase):
+    def test_the_loop_is_described_as_it_really_was(self):
+        db, state = world()
+        self.assertIn("從第二十一章到第五十四章，整整三十四章", state["threads"][0]["opening"])
+        db["chapters"].append({**db["chapters"][-1], "id": 55})
+        state = engine.first_state(CANON, db)
+        self.assertIn("從第二十一章到第五十五章，整整三十五章", state["threads"][0]["opening"])
+        self.assertEqual([engine.numeral(n) for n in (9, 10, 11, 20, 21, 40, 99)], ["九", "十", "十一", "二十", "二十一", "四十", "九十九"])
+
+
 class Schedule(unittest.TestCase):
     def test_four_slots_a_day(self):
         at = lambda h, m: datetime.datetime(2026, 12, 24, h, m, tzinfo=UTC)
@@ -164,6 +174,8 @@ class Thoughts(unittest.TestCase):
         self.assertEqual(self.thought("（心裡想著：希望燈一直熄著。）「看來大家都不打算修電了。"), "希望燈一直熄著。")
         self.assertEqual(self.thought("：我希望大家先坐下來。"), "我希望大家先坐下來。")
         self.assertEqual(self.thought("我希望「重複」這件事能停下來。"), "我希望「重複」這件事能停下來。")
+        self.assertEqual(self.thought("要是明天能出點意外也好，別再演爛戲了。所以說，這本史書是誰印的？"), "要是明天能出點意外也好，別再演爛戲了。")
+        self.assertEqual(self.thought("算了。反正路修到哪裡都好，能停下來看海就行。"), "算了。反正路修到哪裡都好，能停下來看海就行。")
 
 
 class Text(unittest.TestCase):
@@ -177,6 +189,8 @@ class Text(unittest.TestCase):
     def test_taiwan_characters(self):
         self.assertEqual(zhtext.tidy("去听听雨声,什么都不做"), "去聽聽雨聲，什麼都不做")
         self.assertEqual(zhtext.tidy("我家老么在台灣，頭髮很乾。"), "我家老么在台灣，頭髮很乾。")
+        self.assertEqual(zhtext.tidy("等等—我想到了--不對。"), "等等——我想到了--不對。")
+        self.assertEqual(zhtext.tidy("He's trouble, though — a well-known cat."), "He's trouble, though — a well-known cat.")
 
     def test_nothing_clickable(self):
         for text in ("看 https://a.example", "@someone 你好", "<b>x</b>", "[點我](x)", "我是 OpenAI 的模型", "……", "寫信到 a@b.cc", "他牽起我的手"):

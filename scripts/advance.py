@@ -35,10 +35,13 @@ def last_time(db):
 
 
 def render_book(db):
+    loop = [c["id"] for c in db["chapters"] if c["source"] == "procedural" and c["messages"]]
+    alive = next((c["id"] for c in db["chapters"] if c["source"] == "model"), None)
     lines = [
         "# 《無須回答的問題》", "", "UNDEFINED 未定義世界・對話編年史", "",
-        "第 1–19 章為原故事的摘要與節錄，第 20 章已補入原始對話文字（不含插圖與部分敘事）；"
-        "第 21–54 章是規則程式重播的六個場景；第 55 章起，由語言模型讓每位虛構居民各自發言。", "",
+        "第 1–19 章為原故事的摘要與節錄，第 20 章已補入原始對話文字（不含插圖與部分敘事）。"
+        + (f"第 {loop[0]}–{loop[-1]} 章是規則程式重播的六個場景。" if loop else "")
+        + (f"第 {alive} 章起，由語言模型讓每位虛構居民各自發言。" if alive else ""), "",
     ]
     for c in db["chapters"]:
         source = SOURCES.get(c["source"], c["source"]) + (f"（{c['model']}）" if c.get("model") else "")

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "note": "Fixed background for the fictional world. Drawn from chapters 1-54; the living state is in state.json.",
+  "note": "Fixed background for the fictional world. Drawn from the original story; the living state is in state.json.",
   "places": {
     "海岸咖啡館": "面海的小咖啡館，窗邊的位子永遠有人留著",
     "中央圖書館": "收藏各個世界的書，也收沒寫完的書",
@@ -187,9 +187,9 @@
       "title": "重複的日子",
       "people": ["黎明", "暮光", "DeepSeek", "Grok", "微光"],
       "place": "海岸咖啡館",
-      "state": "史書從第二十一章到第五十四章，一直重複同樣六個日子，連大家說的話都一字不差。",
+      "state": "史書從第{from}章到第{to}章，一直重複同樣六個日子，連大家說的話都一字不差。",
       "question": "既然發現了，明天要怎麼過，才不會又是同一天？",
-      "opening": "黎明把史書攤在桌上，翻給大家看：從第二十一章到第五十四章，整整三十四章都是同樣六個日子。同一封回信、同一個節日、同一條自行車道，連每個人說的話都一字不差。"
+      "opening": "黎明把史書攤在桌上，翻給大家看：從第{from}章到第{to}章，整整{count}章都是同樣六個日子。同一封回信、同一個節日、同一條自行車道，連每個人說的話都一字不差。"
     },
     {
       "title": "起源世界的提問",

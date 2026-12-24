@@ -113,9 +113,17 @@ def pick(rng, weighted):
 
 # ---------------------------------------------------------------- state
 
+def numeral(n):
+    """21 -> 二十一, enough for chapter numbers below 100."""
+    tens, ones = divmod(n, 10)
+    return ("" if tens == 0 else "十" if tens == 1 else "零一二三四五六七八九"[tens] + "十") + ("" if ones == 0 and tens else "零一二三四五六七八九"[ones])
+
+
 def first_state(canon, db):
     """The moment the residents wake up: canon personalities, no invented history."""
     day, chapter = db["day"], db["chapters"][-1]["id"]
+    loop = [c["id"] for c in db["chapters"] if c["source"] == "procedural"] or [chapter]
+    facts = {"from": numeral(loop[0]), "to": numeral(loop[-1]), "count": numeral(len(loop))}
     residents = {}
     for name, r in canon["residents"].items():
         residents[name] = {
@@ -126,8 +134,8 @@ def first_state(canon, db):
         residents[a]["bonds"][b] = {"score": score, "note": note}
         residents[b]["bonds"][a] = {"score": score, "note": note}
     threads = [
-        {"id": i, "title": t["title"], "state": t["state"], "question": t["question"], "core": t["question"], "people": t["people"],
-         "place": t["place"], "opening": t.get("opening"), "opened": day, "touched": chapter - (0 if i == 1 else 4),
+        {"id": i, "title": t["title"], "state": t["state"].format(**facts), "question": t["question"], "core": t["question"], "people": t["people"],
+         "place": t["place"], "opening": t["opening"].format(**facts) if t.get("opening") else None, "opened": day, "touched": chapter - (0 if i == 1 else 4),
          "beats": 0, "status": "open", "chapters": []}
         for i, t in enumerate(canon["threads"], 1)
     ]
@@ -178,22 +186,25 @@ def invent(model, state, canon, db, rng, period):
     """Let the world come up with its own next event, out of what it has already been through."""
     hopes = "\n".join(f"- {n}：{state['residents'][n]['wish']}" for n in rng.sample(sorted(state["residents"]), 5))
     lately = "\n".join(f"- {c['title']}：{c['summary']}" for c in db["chapters"][-5:])
+    chapter, movers = db["chapters"][-1]["id"], [n for n in state["residents"] if n != "森林"]
+    last_seen = {c.get("place"): c["id"] for c in db["chapters"]}
+    place = pick(rng, [(p, min(20, chapter - last_seen.get(p, chapter - 20)) + 0.5) for p in canon["places"]])
+    first = "森林" if place == "迴聲森林" else pick(rng, [(n, 1 + chapter - state["residents"][n]["last_scene"]) for n in movers])
     ask = (
         f"【最近幾章】\n{lately}\n【有些居民一直想做的事】\n{hopes}\n【已經發生過的事，不要重複】{'、'.join(state['used_seeds'][-60:])}\n【現在】{period}\n\n"
-        "小鎮上剛剛發生了一件新的小事。請想出來：它要具體、看得到，有一點奇怪但不嚇人，不是災難；而且會讓居民意見不同，非得做個選擇不可。"
-        "可以從前面的事長出來，也可以完全無關。\n"
+        f"剛剛，在{place}（{canon['places'][place]}），{first}遇到了一件新的小事。請想出來：它要具體、看得到，有一點奇怪但不嚇人，不是災難；而且會讓居民意見不同，非得做個選擇不可。"
+        "要跟這個地方和這個人有關，不要跟最近幾章是同一件事。\n"
         "title：這件事的名字（10 字內）。例：明天到期的書。\n"
         "premise：發生了什麼，一到兩句（60 字內）。例：圖書館收到一本歸還日期寫著明天的書，借閱人那一欄是空的。\n"
         "question：居民要做的選擇，寫成問題（25 字內）。例：該等借書的人出現，還是先翻開來看？\n"
-        "place：發生的地方。first、second：最先遇到這件事的兩位居民。"
+        "second：另一位最在意這件事的居民。"
     )
-    movers = [n for n in state["residents"] if n != "森林"]
-    answer = model.chat(NARRATOR, ask, 260, 1.0, obj(title="string", premise="string", question="string", place=list(canon["places"]), first=movers, second=movers), GENERAL_SLOT)
+    answer = model.chat(NARRATOR, ask, 240, 1.0, obj(title="string", premise="string", question="string", second=[n for n in movers if n != first]), GENERAL_SLOT)
     title, premise, question = field(answer, "title", 16).strip("。，《》"), field(answer, "premise", 90), field(answer, "question", 40)
     known = state["used_seeds"] + [s[0] for s in canon["seeds"]]
     if not (title and len(premise) > 12 and question) or title in known or zhtext.repeats(premise, [s[1] for s in canon["seeds"]], 0.5):
         return None
-    return [title, premise, question, answer["place"], list(dict.fromkeys([answer["first"], answer["second"]]))]
+    return [title, premise, question, place, [first, answer["second"]]]
 
 
 def new_thread(model, state, canon, db, rng, chapter, period):
@@ -230,7 +241,6 @@ def choose_place(state, canon, thread, rng):
     options = []
     for name in (thread["people"][:3] if thread else rng.sample(sorted(state["residents"]), 3)):
         options += [canon["residents"][name]["home"], *canon["residents"][name]["haunts"]]
-    options = [p for p in options if p != "迴聲森林" or (thread and "森林" in thread["people"])] or ["海岸咖啡館"]
     return rng.choice(options)
 
 
@@ -360,7 +370,8 @@ def intend(model, canon, state, name, cast, scene, slot):
     thought = re.sub(r"^[（(\s]*(?:(?:我的?)?(?:心裡話|心裡想著?|內心|心想|想法))?\s*[：:]\s*", "", thought).strip("（）() ")
     thought = re.sub(r"^「([^」]+)」.*$", r"\1", thought)  # quoted as a whole
     thought = re.split(r"(?<=[。！？…）)])\s*「", thought)[0].strip("（）()「」 ")  # a spoken line tacked on at the end
-    thought = zhtext.clip(thought, 60)
+    first = re.match(r".{9,}?[。！？…]+", thought)  # one thought, not the speech that tends to follow it
+    thought = zhtext.clip(first[0] if first else thought, 60)
     return "" if zhtext.unsafe(thought) else thought
 
 

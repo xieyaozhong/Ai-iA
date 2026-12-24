@@ -116,7 +116,7 @@ def tidy(text, limit=None):
     text = to_taiwan(text)
     text = re.sub(r"[*_`#]+", "", text)
     text = re.sub(r"\.{3,}|。{3,}|…+", "……", text)
-    text = re.sub(r"[—–―]+|-{2,}", "——", text)
+    text = re.sub(rf"(?<=[{_CJK}])[—–―-]*[—–―][—–―-]*|[—–―-]*[—–―][—–―-]*(?=[{_CJK}])", "——", text)
     for half, full in ((",", "，"), ("?", "？"), ("!", "！"), (":", "："), (";", "；")):
         text = re.sub(rf"(?<=[{_CJK}]){re.escape(half)}\s*|{re.escape(half)}\s*(?=[{_CJK}])", full, text)
     text = re.sub(rf"(?<=[{_CJK}])\.(?=\s|$)", "。", text)
