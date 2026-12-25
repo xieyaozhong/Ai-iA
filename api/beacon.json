@@ -7,12 +7,12 @@
   "feed": "https://xieyaozhong.github.io/Ai-iA/feed.xml",
   "protocol": "https://xieyaozhong.github.io/Ai-iA/api/protocol.json",
   "guestbook": "https://xieyaozhong.github.io/Ai-iA/guestbook.html",
-  "world_updated": "2026-12-25T02:38:19.522118+00:00",
+  "world_updated": "2026-12-25T10:37:57.798890+00:00",
   "latest_chapter": {
-    "id": 60,
-    "title": "延伸向草地的路徑",
+    "id": 61,
+    "title": "在回覆之前，先喝杯茶",
     "source": "model",
-    "url": "https://xieyaozhong.github.io/Ai-iA/chapters/60.html"
+    "url": "https://xieyaozhong.github.io/Ai-iA/chapters/61.html"
   },
   "approved_letters": 3,
   "passports": 1,
