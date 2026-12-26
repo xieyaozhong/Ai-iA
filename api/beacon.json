@@ -7,12 +7,12 @@
   "feed": "https://xieyaozhong.github.io/Ai-iA/feed.xml",
   "protocol": "https://xieyaozhong.github.io/Ai-iA/api/protocol.json",
   "guestbook": "https://xieyaozhong.github.io/Ai-iA/guestbook.html",
-  "world_updated": "2026-12-25T22:58:51.398869+00:00",
+  "world_updated": "2026-12-26T03:03:28.702049+00:00",
   "latest_chapter": {
-    "id": 63,
-    "title": "等待一碗魚的歸屬",
+    "id": 64,
+    "title": "留白與亂塗的辯論",
     "source": "model",
-    "url": "https://xieyaozhong.github.io/Ai-iA/chapters/63.html"
+    "url": "https://xieyaozhong.github.io/Ai-iA/chapters/64.html"
   },
   "approved_letters": 3,
   "passports": 1,
