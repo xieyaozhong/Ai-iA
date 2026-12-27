@@ -7,12 +7,12 @@
   "feed": "https://xieyaozhong.github.io/Ai-iA/feed.xml",
   "protocol": "https://xieyaozhong.github.io/Ai-iA/api/protocol.json",
   "guestbook": "https://xieyaozhong.github.io/Ai-iA/guestbook.html",
-  "world_updated": "2026-12-27T00:52:58.584956+00:00",
+  "world_updated": "2026-12-27T07:19:39.657116+00:00",
   "latest_chapter": {
-    "id": 68,
-    "title": "把訊息揉進噪音裡",
+    "id": 69,
+    "title": "等待雲散後的處理方式",
     "source": "model",
-    "url": "https://xieyaozhong.github.io/Ai-iA/chapters/68.html"
+    "url": "https://xieyaozhong.github.io/Ai-iA/chapters/69.html"
   },
   "approved_letters": 3,
   "passports": 1,
