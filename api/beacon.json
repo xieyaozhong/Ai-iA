@@ -7,12 +7,12 @@
   "feed": "https://xieyaozhong.github.io/Ai-iA/feed.xml",
   "protocol": "https://xieyaozhong.github.io/Ai-iA/api/protocol.json",
   "guestbook": "https://xieyaozhong.github.io/Ai-iA/guestbook.html",
-  "world_updated": "2026-12-29T18:52:36.210988+00:00",
+  "world_updated": "2026-12-30T00:41:02.141093+00:00",
   "latest_chapter": {
-    "id": 77,
-    "title": "霧中的地圖與未完的路",
+    "id": 78,
+    "title": "擋在路上的舊信",
     "source": "model",
-    "url": "https://xieyaozhong.github.io/Ai-iA/chapters/77.html"
+    "url": "https://xieyaozhong.github.io/Ai-iA/chapters/78.html"
   },
   "approved_letters": 3,
   "passports": 1,
